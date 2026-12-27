@@ -52,7 +52,7 @@ class Main {
   warm() { this.fx.nova({ x: 5, y: 5 }, 1, 'fire', '#fff'); this.fx.curse({ x: 5, y: 5 }, 1); this.fx.s.beam(new THREE.Vector3(), new THREE.Vector3(1, 1, 1), '#fff', {}); this.frame(.016); this.fx.s.clear(); }
 
   // --- a frame ---
-  loop(t) { requestAnimationFrame(t => this.loop(t)); const dt = Math.min(.1, (t - this.last) / 1000); this.last = t; if (this.hold) return; this.frame(dt); this.watchSpeed(dt); }
+  loop(t) { requestAnimationFrame(t => this.loop(t)); const dt = Math.max(0, Math.min(.1, (t - this.last) / 1000)); /* the first frame can carry a time from before loading ended */ this.last = t; if (this.hold) return; this.frame(dt); this.watchSpeed(dt); }
   frame(dt) { this.step(dt); this.draw(dt); }
   step(dt) {
     const g = this.game; if (g.state === 'play') { this.hover(); this.steer(dt); if (!this.ui.paused) g.update(dt); }
