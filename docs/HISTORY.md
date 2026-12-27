@@ -275,5 +275,6 @@ The rules were ported unchanged and saves are the same format in both directions
 live light, shadows, fog and weather; the three heroes, every gear piece, the 15 monsters, Sheoldred, the
 townsfolk and the scenery modelled in Blender; 161 sounds cut from Petr's recordings (weapons, spells,
 monsters, steps, places, music); painted skill icons and inventory pictures taken of the models. Small additions: a pause
-menu on Esc, N for music, mouse wheel zoom. Put on an unlinked trial page in the shop first; the live
-game stays the Godot build until Petr decides.
+menu on Esc, N for music, mouse wheel zoom. Shown on an unlinked trial page
+first; the same day Petr chose "Replace it now", so the shop runs this version and the Godot web build is
+kept there unused.

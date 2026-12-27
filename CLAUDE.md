@@ -43,7 +43,8 @@ made so far and what was built for it; read it before planning bigger work.
 - Static check without running: `godot --headless --path . --check-only --script res://scripts/x.gd`.
 
 ## The three.js version (`three/`)
-The whole game again in three.js with Blender-made models and recorded sound (round 19);
+The whole game again in three.js with Blender-made models and recorded sound (round 19), live on the
+shop's `hry-innistrad-horrors.html` since 2026-12-27;
 `three/README.md` says how to build, test and change it. Its rules are ports of the GDScript files and
 its saves are the same format: a change to rules, data or saves must be made in both, and
 `three/tools/dump_data.gd` rerun when item, skill or monster data changes. To update the shop, run
