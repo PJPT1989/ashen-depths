@@ -8,6 +8,7 @@ import { Effects } from './fx.js';
 import { Post } from './post.js';
 import { loadDetail, shared } from './models.js';
 import { MOVES, bend } from './anim.js';
+import { make } from './items.js';
 import { UI } from './ui.js';
 import { Audio } from './audio.js';
 import { CLASS_ORDER, SKILL, V, dist } from './data.js';
@@ -33,12 +34,12 @@ class Main {
   title() { this.game.reset(CLASS_ORDER[0]); this.game.state = 'title'; this.stage(); this.ui.title(); this.audio.music('title'); }
   /** The title: the three planeswalkers round the town's fire. */
   stage() {
-    this.clearStage(); const f = this.game.map.spots.fire, W = this.world; this.actors = CLASS_ORDER.map((c, i) => { const m = new HeroModel(c), x = f.x + [-1.75, 1.15, 2.6][i] * .8 + .9, y = f.y + [1.75, 1.75, -.6][i] * .8 + .9; const a = Math.PI / 4, s = (i - 1) * 1.75, px = f.x + Math.cos(a) * s + Math.sin(a) * 1.35, py = f.y - Math.sin(a) * s + Math.cos(a) * 1.35; m.position.set(px, W.height(px, py), py); m.rotation.y = a - (i - 1) * .3; m.cls = c; for (const q of m.mats) q.u.uRim.value.set(.6, .7, 1, .5); this.scene.add(m); return m; });
+    this.clearStage(); const f = this.game.map.spots.fire, W = this.world; this.actors = CLASS_ORDER.map((c, i) => { const m = new HeroModel(c); const a = Math.PI / 4, s = [-2.55, -.75, 1.75][i], px = f.x + Math.cos(a) * s + Math.sin(a) * 1.35, py = f.y - Math.sin(a) * s + Math.cos(a) * 1.35; m.position.set(px, W.height(px, py), py); m.rotation.y = a - s * .12; m.cls = c; for (const q of m.mats) q.u.uRim.value.set(.6, .7, 1, .5); this.scene.add(m); return m; });
     if (this.view.hero) { this.view.hero.drop(this.scene); this.view.hero = null; }
   }
   clearStage() { for (const m of this.actors || []) m.removeFromParent(); this.actors = null; }
-  begin(cls, saved) { this.clearStage(); this.audio.wake(); if (saved) this.game.resume(saved); else this.game.start(cls); this.ui.play(); }
-  area(g) { this.world.build(g); this.view.area(); if (g.state !== 'title' && g.player) { if (this.view.hero?.a.id !== g.player.cls || !this.view.hero) this.view.setHero(g.player); else this.view.redress(g.player); } this.post.mood({ exposure: this.world.look.exp, sat: 1.08, bloom: .3 }); this.ui.area?.(g); this.audio.area(g); }
+  begin(cls, saved) { this.clearStage(); this.audio.wake(); if (saved) this.game.resume(saved); else this.game.start(cls); this.view.setHero(this.game.player); this.ui.play(); }
+  area(g) { this.world.build(g); this.view.area(); if (g.state !== 'title' && g.player) { if (this.view.hero?.a.who !== g.player.cls || !this.view.hero) this.view.setHero(g.player); else this.view.redress(g.player); } this.post.mood({ exposure: this.world.look.exp, sat: 1.08, bloom: .3 }); this.ui.area?.(g); this.audio.area(g); }
   dressed() { if (this.view.hero) this.view.redress(this.game.player); }
   toTitle() { this.saver.now(); this.title(); }
 
@@ -48,7 +49,7 @@ class Main {
   }
   size() { const w = innerWidth, h = innerHeight, q = Q[this.quality], r = Math.min(devicePixelRatio || 1, q.max) * q.scale; this.w = w; this.h = h; this.renderer.setPixelRatio(r); this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.fov = w / h < 1.2 ? 32 : 26; this.camera.updateProjectionMatrix(); this.post.setup(q, w, h, r); this.ui.resize(w, h); }
   /** Draws one of everything once, so nothing stutters the first time it appears. */
-  warm() { this.fx.nova({ x: 5, y: 5 }, 1, 'fire', '#fff'); this.fx.curse({ x: 5, y: 5 }, 1); this.fx.s.beam(new THREE.Vector3(), new THREE.Vector3(1, 1, 1), '#fff', {}); this.frame(.016); }
+  warm() { this.fx.nova({ x: 5, y: 5 }, 1, 'fire', '#fff'); this.fx.curse({ x: 5, y: 5 }, 1); this.fx.s.beam(new THREE.Vector3(), new THREE.Vector3(1, 1, 1), '#fff', {}); this.frame(.016); this.fx.s.clear(); }
 
   // --- a frame ---
   loop(t) { requestAnimationFrame(t => this.loop(t)); const dt = Math.min(.1, (t - this.last) / 1000); this.last = t; if (this.hold) return; this.frame(dt); this.watchSpeed(dt); }
@@ -57,7 +58,7 @@ class Main {
     const g = this.game; if (g.state === 'play') { this.hover(); this.steer(dt); if (!this.ui.paused) g.update(dt); }
     else if (g.state === 'dead') g.update(dt);
     if (this.ui.paused) dt = 0; const p = g.player;
-    if (this.actors) { const f = g.map.spots.fire; this.idle = (this.idle || 0) + dt; this.actors.forEach((a, i) => bend(a, MOVES.hero.idle((this.idle * .3 + i * .31) % 1), .5)); const t = this.idle, a = Math.PI / 4 + Math.sin(t * .13) * .1, narrow = this.w / this.h < 1.2; this.camera.position.set(f.x + Math.sin(a) * 9.6, 2.0, f.y + Math.cos(a) * 9.6); this.camera.lookAt(f.x, narrow ? 1.2 : .95, f.y); this.world.dim = .25; this.world.update(dt, { x: f.x, y: f.y }); }
+    if (this.actors) { const f = g.map.spots.fire; this.idle = (this.idle || 0) + dt; this.actors.forEach((a, i) => bend(a, MOVES.hero.idle((this.idle * .3 + i * .31) % 1), .5)); const t = this.idle, a = Math.PI / 4 + Math.sin(t * .13) * .1, narrow = this.w / this.h < 1.2; const cx = f.x - .28, cz = f.y + .28; this.camera.position.set(cx + Math.sin(a) * 9.6, 2.0, cz + Math.cos(a) * 9.6); this.camera.lookAt(cx, narrow ? 1.2 : .95, cz); this.world.dim = .25; this.world.update(dt, { x: f.x, y: f.y }); }
     else { this.world.dim = p.dead ? .25 : 1; this.view.update(dt, g); this.world.update(dt, p); }
     this.fx.update(dt, this.actors ? { player: { x: g.map.spots.fire.x, y: g.map.spots.fire.y }, effects: [], shots: [] } : g, this.camera); this.audio.update(dt, p); const u = this.post.uniforms; u.uTime.value = shared.uTime.value; u.uHurt.value = Math.max(this.fx.hurtK, !p.dead && !this.actors && p.hp < p.st.max_hp * .3 ? .28 + .1 * Math.sin(shared.uTime.value * 4) : 0); u.uDead.value += ((p.dead ? 1 : 0) - u.uDead.value) * Math.min(1, dt * 1.5); this.ui.update(dt);
   }
@@ -97,4 +98,5 @@ class Main {
   /** Over a skill in the tree or picker a number binds it; otherwise the number readies its skill. */
   skillKey(k) { const p = this.game.player, id = this.ui.hotSkill; if (id && p.skillLevel(id) > 0 && !SKILL.SKILLS[id].passive && SKILL.SKILLS[id].kind !== 'passive') { p.bindKey(k, id); this.fx.floater(p, `${SKILL.SKILLS[id].name} on key ${k + 1}`, '#c8a165'); } else if (p.selectKey(k)) this.fx.floater(p, SKILL.SKILLS[p.bar[1]].name, '#c8a165'); this.ui.refresh(); }
 }
-const main = window.main = new Main(); main.load().then(() => { window.ready = true; }).catch(e => { console.error(e); document.querySelector('#load p').textContent = 'The game could not start: ' + e.message; });
+window.items = { make };
+const main = window.main = new Main(); main.load().then(() => { window.ready = true; }).catch(e => { console.error(e); window.failed = true; document.querySelector('#load p').textContent = 'The game could not start: ' + e.message; });

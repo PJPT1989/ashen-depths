@@ -16,12 +16,12 @@ export const loadHero = id => Promise.all(['', ...GEAR].map(s => loadModel(id + 
 
 /** A hero's model wearing what he has on. */
 export class HeroModel extends Actor {
-  constructor(id) { super(ready[id], surface()); this.id = id; this.gear = {}; this.dress({}); }
+  constructor(id) { super(ready[id], surface()); this.who = id; this.gear = {}; if (id === 'ajani') this.mat.u.uTint.value.setScalar(.72); this.dress({}); }
   piece(slot, model, it) { if (!model) return this.put(slot, null); const mat = this.gear[slot] ||= surface(); mat.u.uTint.value.copy(it ? tintOf(it).multiplyScalar(1.5) : new THREE.Color(1, 1, 1)); this.put(slot, ready[model], mat); }
   dress(e) {
-    const id = this.id, look = it => it?.look; this.piece('armor', e.armor ? `${id}_${look(e.armor) || 'armor_light'}` : null, e.armor); this.piece('over', e.armor ? null : id + '_over'); this.piece('helm', e.helm ? `${id}_${look(e.helm) || 'helm_cap'}` : null, e.helm); this.piece('hair', e.helm ? null : id + '_hair');
+    const id = this.who, look = it => it?.look; this.piece('armor', e.armor ? `${id}_${look(e.armor) || 'armor_light'}` : null, e.armor); this.piece('over', e.armor ? null : id + '_over'); this.piece('helm', e.helm ? `${id}_${look(e.helm) || 'helm_cap'}` : null, e.helm); this.piece('hair', e.helm ? null : id + '_hair');
     for (const k of ['boots', 'gloves', 'belt']) this.piece(k, e[k] ? `${id}_${k}` : null, e[k]);
-    const hold = (key, bone, name, it, at) => { if (this[key]?.of === it) return; if (this[key]) { this[key].removeFromParent(); this[key] = null; } if (!it || !ready[name]) return; const mat = this.gear[key] ||= surface(); mat.u.uTint.value.copy(tintOf(it).multiplyScalar(1.5)); const m = this[key] = still(ready[name], mat); m.of = it; m.position.set(...at); this.b[bone].add(m); };
+    const hold = (key, bone, name, it, at) => { if (this[key]?.of === it) return; if (this[key]) { this[key].removeFromParent(); this[key] = null; } if (!it || !ready[name]) return; const mat = this.gear[key] ||= surface(); mat.u.uTint.value.copy(tintOf(it).multiplyScalar(1.5)); const m = this[key] = still(ready[name], mat); m.of = it; m.position.set(...at); m.scale.multiplyScalar(key === 'weapon' ? 1.22 : 1.06); mat.u.uRim.value.set(.75, .85, 1, .5); this.b[bone].add(m); };
     hold('weapon', 'handR', WEAPONS[e.mainhand?.base] || 'sword', e.mainhand, GRIP); hold('shield', 'foreL', SHIELDS[e.offhand?.art] || 'heater', e.offhand, STRAP); this.mats = [this.mat, ...Object.values(this.gear)];
   }
 }
@@ -44,7 +44,7 @@ class Body {
 }
 
 export class View {
-  constructor(scene, camera, world, fx) { Object.assign(this, { scene, camera, world, fx }); this.bodies = new Map(); this.loot = new Map(); this.zoom = 21; this.zoomTo = 21; this.look = new THREE.Vector3(); this.shadows = true; this.lootMats = {}; fx.blade = () => { const w = this.hero?.a.weapon; return w ? still(ready[WEAPONS[w.of.base]], w.material) : null; }; }
+  constructor(scene, camera, world, fx) { Object.assign(this, { scene, camera, world, fx }); this.bodies = new Map(); this.loot = new Map(); this.zoom = 19; this.zoomTo = 19; this.look = new THREE.Vector3(); this.shadows = true; this.lootMats = {}; fx.blade = () => { const w = this.hero?.a.weapon; return w ? still(ready[WEAPONS[w.of.base]], w.material) : null; }; }
   load(onStep = () => {}) { return Promise.all(VIEW_MODELS.map(n => loadModel(n).then(onStep))); }
   setHero(p) { if (this.hero) this.hero.drop(this.scene); this.hero = new Body(this.scene, new HeroModel(p.cls), MOVES.hero); this.redress(p); }
   redress(p) { if (!this.hero) return; this.hero.a.dress(p.equip); this.hero.mats = this.hero.a.mats; }
@@ -70,7 +70,7 @@ export class View {
   monster(m, dt, game) {
     const act = m.boss && AREAS[game.area].boss?.act_boss && !m.group, name = act ? 'sheoldred' : m.kind, b = this.body(m, name, MOVES[name]), w = this.world, size = m.scale * (SIZE[name] || 1); let y = w.height(m.x, m.y);
     if (m.dead && m.dying <= 0) { const left = Math.min(1, m.corpseT / 2); y -= (1 - left) * .5; b.set('uGone', (1 - left) * .9); if (b.laid && left >= 1) { b.a.position.y = y; b.flash(0); return; } b.laid = true; }
-    b.pose(m, dt, size, y); if (b.rank !== m.rank) { b.rank = m.rank; const t = RANK_TINTS[m.rank - 1]; b.mats[0].u.uRank.value.set(t[0], t[1], t[2], m.rank === 1 ? 0 : .42); } b.flash(Math.max(0, m.hit / .12) * .8);
+    b.pose(m, dt, size, y); if (b.rank !== m.rank) { b.rank = m.rank; const t = RANK_TINTS[m.rank - 1]; b.mats[0].u.uRank.value.set(t[0], t[1], t[2], m.rank === 1 ? 0 : .42); } b.flash(Math.max(0, m.hit / .12) * .4);
     if (!m.dead) {
       this.shadow(m, m.radius * 1.35); const T = shared.uTime.value, pulse = .7 + .3 * Math.sin(T * 5), hov = m === this.hover;
       if (hov) b.rim([1, .35, .2], 1.2); else if (m.stun > 0) b.rim([1, 1, .6], .8); else if (m.slow > 0 && !m.dead) b.rim([.35, .7, 1], .9); else if (m.dotT > 0) b.rim([.9, .5, .15], .7); else if (m.unique || m.boss) b.rim(m.mods.includes('fire') ? [1, .4, .1] : m.mods.includes('cold') ? [.3, .6, 1] : [1, .7, .25], .75 * pulse); else b.rim([.5, .58, .75], .22);
@@ -82,7 +82,7 @@ export class View {
     }
   }
   minion(m, dt) {
-    const b = this.body(m, m.kind, MOVES[m.kind]), up = m.spawnT > 0 ? m.spawnT / .8 : 0, fire = m.skill === 'fire_elemental'; b.pose(m, dt, SIZE[m.kind] || 1, this.world.height(m.x, m.y) - up * 1.7); b.flash(Math.max(0, m.hit / .12) * .7);
+    const b = this.body(m, m.kind, MOVES[m.kind]), up = m.spawnT > 0 ? m.spawnT / .8 : 0, fire = m.skill === 'fire_elemental'; b.pose(m, dt, SIZE[m.kind] || 1, this.world.height(m.x, m.y) - up * 1.7); b.flash(Math.max(0, m.hit / .12) * .35);
     if (!b.tinted) { b.tinted = true; const t = m.tint; if (t) b.mats[0].u.uRank.value.set(...t, fire ? .9 : .4); } b.rim(fire ? [1, .45, .1] : [.3, 1, .6], fire ? 1.2 : .55); if (m.dead) { b.set('uGone', Math.max(0, 1 - m.dying / .9)); b.rim([.3, 1, .6], .5); return; } this.shadow(m, m.radius * 1.3); this.fx.ground(m, m.radius * 1.5, fire ? '#ff8a30' : '#50ff9a', .3, 1);
     if (fire && dt > 0) { this.world.lamp(m.x, 1.2, m.y, '#ff8030', 12, 5); for (let i = 0; i < 2; i++) this.fx.s.add(this.fx.at({ x: m.x + Math.random() * .5 - .25, y: m.y + Math.random() * .5 - .25 }, .2 + Math.random() * 1.3), { kind: 2, vel: new THREE.Vector3(0, 1.2, 0), size: .2, life: .4, col: '#ff8a2a', k: 1.5 }); }
   }

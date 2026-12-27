@@ -41,8 +41,8 @@ def willow(m, h=3.6, lean=.3):
     for i in range(6):
         a = i * 60 + r.uniform(-15, 15); limb(m, r, (lean, h * (.44 + .03 * (i % 3)), 0), (sin(a), .9 if i % 2 else 1.4, cos(a)), h * .27, .095, "bark", 1, tips)
     for p, d in tips:                                     # curtains of leaves
-        for j in range(4):
-            a = math.degrees(math.atan2(p[0] - lean, p[2])) + r.uniform(-60, 60); q = r.uniform(.12, .42); L = r.uniform(1.0, 2.1) * h / 3.6; s = p + (r.uniform(-.2, .2), r.uniform(-.05, .15), r.uniform(-.2, .2)); w = r.uniform(.07, .13); mt = ("leaf", "leafd", "leaf", "moss")[r.randrange(4)]
+        for j in range(8):
+            a = math.degrees(math.atan2(p[0] - lean, p[2])) + r.uniform(-60, 60); q = r.uniform(.12, .42); L = r.uniform(1.0, 2.1) * h / 3.6; s = p + (r.uniform(-.2, .2), r.uniform(-.05, .15), r.uniform(-.2, .2)); w = r.uniform(.03, .06); mt = ("leaf", "leafd", "leaf", "moss")[r.randrange(4)]
             m.lock([tuple(s), tuple(s + (q * sin(a) * .7, -.02, q * cos(a) * .7)), tuple(s + (q * sin(a), -L * .45, q * cos(a))), tuple(s + (q * sin(a) * .95, -L, q * cos(a) * .95))], w, mt, .28, 5, (sin(a), 0, cos(a)))
     return {"ao": .8, "lod": .35}
 

@@ -119,9 +119,9 @@ def ground_layers():
     wet = smooth(.1, .7, big * .7 + mid * .5)
     put("bog", h * (1 - wet * .7) + mid * .15, c * (1 + big * .2 + mid * .1)[..., None] * (1 - wet[..., None] * .55) + wet[..., None] * .55 * np.array((.10, .09, .065)), 2.4, 1.2)
     # mud: churned earth, ruts and stones
-    p, k = pebbles(111, 22, .62)
+    p, k = pebbles(111, 22, .86)
     lump = np.abs(noise(12, 4, .6, 112))
-    put("mud", lump * .5 + mid * .25 + p * .4 + fine * .05, mix((.155, .115, .08), (.34, .26, .185), smooth(-.5, .9, big * .5 + mid * .4 + lump * .6)) * (1 + fine * .1)[..., None] * (1 - p[..., None]) + p[..., None] * rnd(k, .26, .42, 113)[..., None] * np.array([1, .95, .87]), 3.0)
+    put("mud", lump * .5 + mid * .25 + p * .4 + fine * .05, mix((.155, .115, .08), (.34, .26, .185), smooth(-.5, .9, big * .5 + mid * .4 + lump * .6)) * (1 + fine * .1)[..., None] * (1 - p[..., None]) + p[..., None] * rnd(k, .15, .28, 113)[..., None] * np.array([1, .95, .87]), 3.0)
     # heath: dry grass gone to straw
     c, h = blades(2, 13000, 17, (.24, .19, .10), (.52, .43, .24), (.17, .13, .08))
     put("heath", h + mid * .12, c * (1 + big * .22)[..., None], 2.3, 1.1)

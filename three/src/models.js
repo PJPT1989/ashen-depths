@@ -55,7 +55,7 @@ vec3 bump(vec3 n, vec2 uv, vec2 t, vec3 pos){
 }`;
 /** Leaves out dots of what stands between the hero and the camera. */
 export const SEE = /* glsl */`
-{ vec3 cd = normalize(cameraPosition - uFocus), q = vW - (uFocus + vec3(0., .9, 0.)); float along = dot(q, cd); if (along > .7) { float r = length(q - cd * along), a = smoothstep(.75, 2.1, r); if (a < 1. && a * .92 + .04 < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))) discard; } }`;
+{ vec3 cd = normalize(cameraPosition - uFocus), q = vW - (uFocus + vec3(0., .9, 0.)); float along = dot(q, cd); if (along > .7) { float r = length(q - cd * along), a = smoothstep(1., 2.9, r); if (a < 1. && a * .92 + .04 < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))) discard; } }`;
 
 /** opt: see (opens around the hero), sway (moves in the wind). Colours live in m.u, one set per material. */
 export function surface(opt = {}) {

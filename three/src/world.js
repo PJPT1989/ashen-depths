@@ -78,10 +78,10 @@ export class World {
       px[i * 4] = g === PATH ? 255 : 0; px[i * 4 + 1] = g === WATER ? 255 : 0; px[i * 4 + 2] = m.outdoor ? (m.obst.has(i) ? 255 : ao * 14) : g === VOID ? 255 : ao * 22; px[i * 4 + 3] = g === VOID ? 0 : 255; wet[i] = g === WATER ? 1 : 0;
     }
     const t = new THREE.DataTexture(px, W, H); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; this.uni.tMap.value?.dispose(); this.uni.tMap.value = t; this.uni.uSize.value.set(W, H);
-    const at = (a, x, y) => a[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))], cover = (x, y) => { let s = 0, w = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const i = Math.floor(x) + a, j = Math.floor(y) + b, d = Math.hypot(i + .5 - x, j + .5 - y), k = Math.max(0, 1.5 - d); s += at(wet, i, j) * k; w += k; } return s / w; };
-    this.wetAt = cover; const S = m.outdoor ? 2 : 1, nx = W * S + 1, ny = H * S + 1, pos = new Float32Array(nx * ny * 3), idx = []; this.heights = { S, nx, ny, pos }; let any = false;
+    const E = this.edge = m.outdoor ? 13 : 0, at = (a, x, y) => a[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))], cover = (x, y) => { let s = 0, w = 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const i = Math.floor(x) + a, j = Math.floor(y) + b, d = Math.hypot(i + .5 - x, j + .5 - y), k = Math.max(0, 1.5 - d); s += at(wet, i, j) * k; w += k; } return s / w; };
+    this.wetAt = cover; const S = m.outdoor ? 2 : 1, nx = (W + 2 * E) * S + 1, ny = (H + 2 * E) * S + 1, pos = new Float32Array(nx * ny * 3), idx = []; this.heights = { S, E, nx, ny, pos }; let any = false;
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const x = i / S, y = j / S, k = j * nx + i; let h = 0;
+      const x = i / S - E, y = j / S - E, k = j * nx + i; let h = 0;
       if (m.outdoor) { const c = cover(x, y); if (c > 0) any = true; h = (soft(x * .32, y * .32) - .5) * .2 + (soft(x * 1.1 + 40, y * 1.1) - .5) * .07 - .55 * sm(.12, .75, c); }
       else h = this.look.ground[0] === 'cave' ? (soft(x * .7, y * .7) - .5) * .1 : 0;
       pos.set([x, h, y], k * 3); if (i && j && (m.outdoor || m.ground[Math.floor((j - 1) / S) * W + Math.floor((i - 1) / S)] !== VOID)) idx.push(k - nx - 1, k - 1, k - nx, k - nx, k - 1, k);
@@ -90,7 +90,7 @@ export class World {
     if (any) { const w = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2).translate(W / 2, -.13, H / 2), this.water); w.own = true; w.receiveShadow = true; this.root.add(w); }
   }
   /** Height of the ground under a spot. */
-  height(x, y) { const h = this.heights; if (!h) return 0; const { S, nx, ny, pos } = h, fx = Math.min(nx - 1.001, Math.max(0, x * S)), fy = Math.min(ny - 1.001, Math.max(0, y * S)), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * nx + i; return (pos[k * 3 + 1] * (1 - u) + pos[k * 3 + 4] * u) * (1 - v) + (pos[(k + nx) * 3 + 1] * (1 - u) + pos[(k + nx) * 3 + 4] * u) * v; }
+  height(x, y) { const h = this.heights; if (!h) return 0; const { S, E, nx, ny, pos } = h, fx = Math.min(nx - 1.001, Math.max(0, (x + E) * S)), fy = Math.min(ny - 1.001, Math.max(0, (y + E) * S)), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * nx + i; return (pos[k * 3 + 1] * (1 - u) + pos[k * 3 + 4] * u) * (1 - v) + (pos[(k + nx) * 3 + 1] * (1 - u) + pos[(k + nx) * 3 + 4] * u) * v; }
 
   /** Stone round the halls: tall behind them, cut low where it would stand before the hero. */
   walls(m, L) {
@@ -127,7 +127,7 @@ export class World {
       if (kind === 'tent') { const s = Math.sin(turn), q = Math.cos(turn); this.lampAt(x + .5 + s * 1.7, 1.6, y + .5 + q * 1.7, '#ffa24a', 5, 5, .15); }
     }
     for (const o of game.objects) {
-      if (o.kind === 'waypoint') this.lampAt(o.x, .8, o.y, '#5aa8ff', 7, 5, .1, () => o.active || game.areas[game.area].waypoint ? 1 : .25);
+      if (o.kind === 'waypoint') { this.put('waypoint', o.x, o.y); this.lampAt(o.x, .8, o.y, '#5aa8ff', 7, 5, .1, () => o.active || game.areas[game.area].waypoint ? 1 : .25); }
       if (o.kind !== 'portal') continue; const s = Math.sin(o.turn), c = Math.cos(o.turn), back = { cave: .75, door: .5, stairs_up: .9, stairs_down: 0, gate: .2 }[o.style] || 0; this.put(o.style, o.x - s * back, o.y - c * back, o.turn);
       const to = o.style === 'gate' ? ['#ffb060', 9, 1.7, .6] : o.style === 'stairs_up' ? ['#a8c4ff', 9, 2.6, -.6] : o.style === 'stairs_down' ? ['#ff7a3a', 6, .3, -.4] : ['#8a9cff', 5, 1.2, .3]; this.lampAt(o.x + s * to[3], to[2], o.y + c * to[3], to[0], to[1], 6, .1);
     }
@@ -145,7 +145,11 @@ export class World {
       else if (this.look.wall === 'rock' && (L || U) && a < .3) this.put('rock' + (1 + Math.floor(a * 9)), x + (L ? .04 : .5), y + (U ? .04 : .5), a * 40, .35 + .3 * hash(x, y, 11));
     }
   }
-  outside(m) { for (let y = 1; y < m.H - 1; y++) for (let x = 1; x < m.W - 1; x++) { const a = hash(x, y, 7); if (m.isFloor(x, y) && m.ground[y * m.W + x] !== PATH && a < .012) this.put('rock' + (1 + Math.floor(a * 240)), x + .5, y + .5, a * 900, .16 + .14 * hash(x, y, 8), -.02); } }
+  outside(m) {
+    // the wild goes on beyond the edge: trees behind, only low growth where it would hide the hero
+    const { W, H } = m, seen = {}, kinds = []; for (const [i, k] of m.obst) { const x = i % W, y = (i / W) | 0; if ((x < 3 || y < 3 || x > W - 4 || y > H - 4) && /willow|deadtree|pine/.test(k)) seen[k] = (seen[k] || 0) + 1; } for (const k in seen) kinds.push(k); if (!kinds.length) kinds.push('pine', 'deadtree');
+    for (let y = -12; y < H + 12; y++) for (let x = -12; x < W + 12; x++) { if (m.inside(x, y)) continue; const a = hash(x, y, 12), b = hash(x, y, 13), far = x < 0 || y < 0, list = MODELS[far ? kinds[Math.floor(b * kinds.length)] : ['reeds', 'bush', 'bush', 'stump', 'rock'][Math.floor(b * 5)]]; if (a < (far ? .36 : .3)) this.put(list[Math.floor(a * 97) % list.length], x + .5, y + .5, b * 40, .9 + .4 * hash(x, y, 14)); }
+    for (let y = 1; y < m.H - 1; y++) for (let x = 1; x < m.W - 1; x++) { const a = hash(x, y, 7); if (m.isFloor(x, y) && m.ground[y * m.W + x] !== PATH && a < .012) this.put('rock' + (1 + Math.floor(a * 240)), x + .5, y + .5, a * 900, .16 + .14 * hash(x, y, 8), -.02); } }
 
   /** Fills the instance lists with everything within sight of f. */
   fill(f) {
@@ -234,7 +238,7 @@ export class World {
   update(dt, f) {
     this.time += dt; shared.uTime.value = this.time; shared.uFocus.value.set(f.x, this.height(f.x, f.y), f.y); if (!this.filled || Math.hypot(this.filled.x - f.x, this.filled.y - f.y) > 2) this.fill(f);
     const y = shared.uFocus.value.y; if (this.map.outdoor) { const g = 30 / this.moon.shadow.mapSize.x * 8, x = Math.round(f.x / g) * g, z = Math.round(f.y / g) * g; this.moon.position.set(x - 9, 20, z + 5); this.moon.target.position.set(x, 0, z); }
-    const t = this.time, w = 1 + .05 * Math.sin(t * 9.1) + .04 * Math.sin(t * 13.7); this.torch.position.set(f.x + .35, y + (this.map.outdoor ? 3.4 : 3.0), f.y + .35); this.torch.target.position.set(f.x, y, f.y); this.torch.intensity = this.look.hero * w * (this.dim ?? 1); this.torch.distance = this.map.outdoor ? 9 : 15;
+    const t = this.time, w = 1 + .05 * Math.sin(t * 9.1) + .04 * Math.sin(t * 13.7); this.torch.position.set(f.x + 2.7, y + 6.4, f.y + 2.7); this.torch.target.position.set(f.x, y, f.y); this.torch.intensity = this.look.hero * (this.map.outdoor ? 2.5 : 2.75) * w * (this.dim ?? 1); this.torch.distance = this.map.outdoor ? 14 : 19;
     const cand = []; for (const l of this.steady) { const d = Math.hypot(l.x - f.x, l.z - f.y); if (d < 17) cand.push([l.power / (9 + d * d), l]); } for (const l of this.lampList) { const d = Math.hypot(l.x - f.x, l.z - f.y); if (d < 15) cand.push([1.6 * l.power / (6 + d * d), l]); } cand.sort((a, b) => b[0] - a[0]);
     this.points.forEach((p, i) => { const l = cand[i]?.[1]; if (!l) { p.intensity = 0; return; } p.position.set(l.x, l.y, l.z); p.color.set(l.color); p.distance = l.range; p.intensity = l.power * (l.flicker ? 1 + l.flicker * (.5 * Math.sin(t * 11 + l.seed) + .35 * Math.sin(t * 17.3 + l.seed * 2) + .3 * Math.sin(t * 5.1 + l.seed)) : 1) * (l.on ? l.on() : 1); });
     this.lampList.length = 0;

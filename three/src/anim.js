@@ -11,7 +11,7 @@ const keys = (t, times, rows) => rows[0].map((_, j) => key(t, times.map((x, i) =
 
 /** Arms at rest for each way of fighting. `w` is where the weapon points: 0 up, 90 forward. */
 const HOLD = {
-  sword: { armR: [-18, 0, 3], foreR: [-62, 0, 0], w: 38, armL: [-30, 0, -3], foreL: [-55, -48, 0] },
+  sword: { armR: [-18, 0, 3], foreR: [-62, 0, 0], w: 44, armL: [-30, 0, -3], foreL: [-55, -48, 0] },
   great: { armR: [-28, 0, 14], foreR: [-58, 0, 0], w: 24, armL: [-34, 0, -20], foreL: [-62, 0, -14] },
   spear: { armR: [-24, 0, 3], foreR: [-58, 0, 0], w: 0, armL: [-28, 0, -3], foreL: [-58, -48, 0] },
   bow: { armR: [-10, 0, 3], foreR: [-40, 0, 0], w: 0, armL: [-34, 0, -2], foreL: [-30, 0, 0] },
@@ -221,6 +221,6 @@ export function bend(actor, p, k = 1) {
     for (let i = 0; i < 6; i++) c[i] += ((v?.[i] || 0) * (i < 3 ? m : 1) - c[i]) * k; c[6] += ((v?.[6] || 1) - c[6]) * k;
     b.rotation.set(c[0] * D, c[1] * D, c[2] * D, 'YXZ'); b.position.set(b.rest.x + c[3], b.rest.y + c[4], b.rest.z + c[5]); if (c[6] !== 1) b.scale.setScalar(c[6]);
   }
-  const held = actor.weapon || actor.b.weapon; if (held) { actor.aim = (actor.aim ?? 0) + ((p.aim ?? 30) - arm - (actor.aim ?? 0)) * k; held.rotation.x = actor.aim * D; }
+  const held = actor.weapon || actor.b.weapon; if (held) { actor.aim = (actor.aim ?? 0) + ((p.aim ?? 30) - arm - (actor.aim ?? 0)) * k; held.rotation.x = actor.aim * D; if (actor.weapon) held.rotation.z = .5 * Math.max(0, 1 - Math.abs(actor.aim + arm - 44) / 70); }
   if (actor.shield) { actor.sh = (actor.sh ?? 0) + (-armL * .8 - (actor.sh ?? 0)) * k; actor.shield.rotation.x = actor.sh * D; }
 }

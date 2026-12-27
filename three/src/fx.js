@@ -33,7 +33,7 @@ export class Effects {
   itemSound(it) { this.audio?.item(it); }
   floater(at, text, color) { this.ui?.floater(at, text, color); }
   shake(k) { this.shakeK = min(16, max(this.shakeK, k)); }
-  hurt(k) { this.hurtK = min(1, this.hurtK + .25 + k * 1.6); }
+  hurt(k) { this.hurtK = min(1, this.hurtK + .1 + k * 1.8); }
   area(game) { this.s.clear(); this.flash_.length = this.rings.length = this.props.length = 0; for (const m of this.meshes.values()) m.removeFromParent(); this.meshes.clear(); this.onArea?.(game); }
   light(p, col, power, range, life, y = 1.2) { this.flash_.push({ p: this.at(p, y), col, power, range, life, t: 0 }); }
 
@@ -101,7 +101,7 @@ export class Effects {
       if (w.map.outdoor && random() < dt * 5 * this.busy) { const a = rnd(0, 2 * PI), d = rnd(2, 10), q = { x: f.x + cos(a) * d, y: f.y + sin(a) * d }; S.add(this.at(q, rnd(.3, 1.8)), { kind: MOTE, vel: V3(rnd(-.3, .3), rnd(-.1, .2), rnd(-.3, .3)), size: .045, life: rnd(2, 4), col: w.look.exp > 1.02 ? '#b8e07a' : '#ffc070', k: 1.5 }); }                                                   // fireflies over the mire
       else if (!w.map.outdoor && random() < dt * 9 * this.busy) S.add(this.at({ x: f.x + rnd(-6, 6), y: f.y + rnd(-6, 6) }, rnd(.3, 2.4)), { kind: DOT, vel: V3(rnd(-.12, .12), rnd(-.12, .05), rnd(-.12, .12)), size: .014, life: rnd(2, 4), col: '#ffdcb0', k: .8 });
     }
-    for (const l of this.flash_) { l.t += dt; if (l.t < l.life) w.lamp(l.p.x, l.p.y, l.p.z, l.col, l.power * (1 - l.t / l.life) ** 1.6, l.range); } this.flash_ = this.flash_.filter(l => l.t < l.life);
+    for (const l of this.flash_) { l.t += dt; if (l.t < l.life) w.lamp(l.p.x, l.p.y, l.p.z, l.col, l.power * .5 * (1 - l.t / l.life) ** 1.6, l.range); } this.flash_ = this.flash_.filter(l => l.t < l.life);
     for (const r of this.rings) { r.t += dt; const u = r.t / r.life; if (u >= 1) continue; if (r.kind === 2) this.ground(r.p, r.r * min(1, u * 5) ** .5, r.col, min(1, (1 - u) * 2), 2, 0, 0, 2.4); else this.ground(r.p, max(.05, r.r * 1.05 * (1 - (1 - u) ** 2.4)), r.col, (1 - u) ** 1.3, 1, 0, 0, 2.2); } this.rings = this.rings.filter(r => r.t < r.life);
     for (const p of this.props) { p.t += dt; if (p.t < 0) continue; const u = p.t / p.life, up = min(1, u * 7) * (u > .75 ? 1 - (u - .75) * 4 : 1); p.o.visible = u < 1; p.o.scale.setScalar(max(.01, p.size)); p.o.position.y = w.height(p.p.x, p.p.y) - (1 - up) * p.size * 1.2; if (u >= 1) p.o.removeFromParent(); } this.props = this.props.filter(p => p.t < p.life);
     for (const e of game.effects) this.effect(e, dt, tick, T);
