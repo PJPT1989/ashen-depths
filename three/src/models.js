@@ -93,12 +93,15 @@ export function surface(opt = {}) {
         if (flag != 2.) base = mix(base, dot(base, vec3(.3, .59, .11)) * uRank.rgb * 1.75, uRank.a);
         base *= mix(vec3(.4, .36, .38), vec3(1.), ao); glow *= mix(.7, 1., ao);
         diffuseColor.rgb = mix(base, uFlash.rgb, uFlash.a * .6); glow += uFlash.rgb * uFlash.a * .5 + edge * edge * uRim.rgb * 3.;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vMat.x + (flag >= 5. ? 0. : dn.z - .5), .07, 1.);')
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp(vMat.x + (flag >= 5. ? 0. : dn.z - .5), .07, 1.);
+        #ifdef SWAY
+          roughnessFactor = max(roughnessFactor, .82); // thin leaves would sparkle
+        #endif`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', 'normal = bump(normal, vUvT, (dn.xy * 2. - 1.) * (flag == 5. ? .2 : deep), -vViewPosition);')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = glow; { float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 2.6); totalEmissiveRadiance += uRim.rgb * rim * uRim.a; }')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= mix(.35, 1., ao); reflectedLight.indirectSpecular *= mix(.2, 1., ao);')
-      .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb = air(gl_FragColor.rgb, vW);\nif (uGhost > 0. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < uGhost * smoothstep(1.2, .0, vRest.y)) discard;');
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n{ float top = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)), most = glow.r + glow.g + glow.b > 0. ? 24. : ${opt.sway ? '.7' : '6.'}; if (!(top >= 0.)) gl_FragColor.rgb = base * .2; else if (top > most) gl_FragColor.rgb *= most / top; } // edges of thin parts can come out blinding\ngl_FragColor.rgb = air(gl_FragColor.rgb, vW);\nif (uGhost > 0. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < uGhost * smoothstep(1.2, .0, vRest.y)) discard;`);
   };
   m.customProgramCacheKey = () => 'surface' + JSON.stringify(opt); return m;
 }

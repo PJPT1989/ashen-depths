@@ -70,7 +70,7 @@ export class View {
   monster(m, dt, game) {
     const act = m.boss && AREAS[game.area].boss?.act_boss && !m.group, name = act ? 'sheoldred' : m.kind, b = this.body(m, name, MOVES[name]), w = this.world, size = m.scale * (SIZE[name] || 1); let y = w.height(m.x, m.y);
     if (m.dead && m.dying <= 0) { const left = Math.min(1, m.corpseT / 2); y -= (1 - left) * .5; b.set('uGone', (1 - left) * .9); if (b.laid && left >= 1) { b.a.position.y = y; b.flash(0); return; } b.laid = true; }
-    b.pose(m, dt, size, y); if (b.rank !== m.rank) { b.rank = m.rank; const t = RANK_TINTS[m.rank - 1]; b.mats[0].u.uRank.value.set(t[0], t[1], t[2], m.rank === 1 ? 0 : .42); } b.flash(Math.max(0, m.hit / .12) * .4);
+    b.pose(m, dt, size, y); if (b.rank !== m.rank) { b.rank = m.rank; const t = RANK_TINTS[m.rank - 1]; b.mats[0].u.uRank.value.set(t[0], t[1], t[2], m.rank === 1 ? 0 : .42); } b.flash(Math.max(0, m.hit / .12) * .4 * (m.dead ? Math.max(0, m.dying / .45 - 1) : 1));
     if (!m.dead) {
       this.shadow(m, m.radius * 1.35); const T = shared.uTime.value, pulse = .7 + .3 * Math.sin(T * 5), hov = m === this.hover;
       if (hov) b.rim([1, .35, .2], 1.2); else if (m.stun > 0) b.rim([1, 1, .6], .8); else if (m.slow > 0 && !m.dead) b.rim([.35, .7, 1], .9); else if (m.dotT > 0) b.rim([.9, .5, .15], .7); else if (m.unique || m.boss) b.rim(m.mods.includes('fire') ? [1, .4, .1] : m.mods.includes('cold') ? [.3, .6, 1] : [1, .7, .25], .75 * pulse); else b.rim([.5, .58, .75], .22);
@@ -104,7 +104,7 @@ export class View {
   }
   /** Where the camera hangs: over the hero's shoulder from the south-east, close enough to see the gear. */
   cam(dt, p, y) {
-    this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-dt * 8)); const t = this.look, k = this.jump || !this.placed ? 1 : 1 - Math.exp(-dt * 11); this.placed = true; this.jump = false; t.x += (p.x - t.x) * k; t.y += (y + .75 - t.y) * k; t.z += (p.y - t.z) * k; const e = (this.tilt ?? 41) * Math.PI / 180, s = this.fx.shakeK * .012, a = Math.PI / 4;
+    this.zoom += (this.zoomTo - this.zoom) * (1 - Math.exp(-dt * 8)); this.world.sight = this.zoom; const t = this.look, k = this.jump || !this.placed ? 1 : 1 - Math.exp(-dt * 11); this.placed = true; this.jump = false; t.x += (p.x - t.x) * k; t.y += (y + .75 - t.y) * k; t.z += (p.y - t.z) * k; const e = (this.tilt ?? 41) * Math.PI / 180, s = this.fx.shakeK * .012, a = Math.PI / 4;
     this.camera.position.set(t.x + Math.sin(a) * Math.cos(e) * this.zoom + (Math.random() - .5) * s, t.y + Math.sin(e) * this.zoom + (Math.random() - .5) * s, t.z + Math.cos(a) * Math.cos(e) * this.zoom + (Math.random() - .5) * s); this.camera.lookAt(t); this.camera.updateMatrixWorld();
   }
   /** Screen place (pixels) to the tile under it. */

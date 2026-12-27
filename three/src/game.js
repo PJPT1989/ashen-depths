@@ -14,6 +14,7 @@ export class Game {
   constructor({ fx = quiet(), ui = quiet() } = {}) { this.fx = fx; this.ui = ui; this.state = 'title'; this.saver = { now() {}, update() {} }; this.time = 0; this.stop = 0; this.reset('ajani'); }
 
   reset(cls) {
+    this.state = 'title';                  // a half-made hero must never be saved over a real one
     this.timers = []; this.minions = []; this.fallen = []; this.monsters = []; this.corpses = []; this.shots = []; this.effects = []; this.objects = []; this.fires = []; this.drops = []; this.stock = { vendor: [], healer: [] };
     this.map = null; this.area = 0; this.boss = null; this.noManaT = 0; this.bossesKilled = 0; this.resetAct();
     const p = this.player = new Hero(this, cls); p.equip.mainhand = make('weapon', 'normal', 1); p.equip.offhand = make('shield', 'normal', 1); p.gold = 120; p.recalc(); p.hp = p.st.max_hp; p.mp = p.st.max_mp;

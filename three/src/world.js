@@ -153,8 +153,8 @@ export class World {
 
   /** Fills the instance lists with everything within sight of f. */
   fill(f) {
-    const R = this.map.outdoor ? 21 : 18, by = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s = new THREE.Vector3(); this.filled = { x: f.x, y: f.y };
-    for (const p of this.props) { const dx = p.x - f.x, dy = p.y - f.y; if (dx * dx + dy * dy > R * R) continue; const l = this.near && dx * dx + dy * dy < 13 * 13 ? 0 : 1; (by[p.name + '|' + l] ||= []).push(p); }
+    const R = this.map.outdoor ? 21 : 18, z = Math.max(.8, (this.sight ?? 19) / 19), wide = Math.max(.8, this.camera.aspect / 1.78), by = {}, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s = new THREE.Vector3(); this.filled = { x: f.x, y: f.y, z: this.sight ?? 19 };
+    for (const p of this.props) { const dx = p.x - f.x, dy = p.y - f.y; const u = Math.abs(dx - dy) * .7071, v_ = (dx + dy) * .7071; if (dx * dx + dy * dy > R * R * z * z || u > 14.5 * z * wide || v_ > 9.5 * z || v_ < -17.5 * z) continue; const r = SWAY.has(p.name) ? [0, 4.5, 8][this.q] : 13, l = this.near && dx * dx + dy * dy < r * r ? 0 : 1; (by[p.name + '|' + l] ||= []).push(p); }
     for (const k in this.meshes) if (!by[k]) this.meshes[k].count = 0;
     for (const k in by) {
       const [name, l] = k.split('|'), model = ready[name], list = by[k]; let I = this.meshes[k];
@@ -236,7 +236,7 @@ export class World {
   /** A light for this frame: missiles, spells, burning things. */
   lamp(x, y, z, color, power, range) { this.lampList.push({ x, y, z, color, power, range }); }
   update(dt, f) {
-    this.time += dt; shared.uTime.value = this.time; shared.uFocus.value.set(f.x, this.height(f.x, f.y), f.y); if (!this.filled || Math.hypot(this.filled.x - f.x, this.filled.y - f.y) > 2) this.fill(f);
+    this.time += dt; shared.uTime.value = this.time; shared.uFocus.value.set(f.x, this.height(f.x, f.y), f.y); if (!this.filled || Math.hypot(this.filled.x - f.x, this.filled.y - f.y) > 1.5 || Math.abs(this.filled.z - (this.sight ?? 19)) > 1.5) this.fill(f);
     const y = shared.uFocus.value.y; if (this.map.outdoor) { const g = 30 / this.moon.shadow.mapSize.x * 8, x = Math.round(f.x / g) * g, z = Math.round(f.y / g) * g; this.moon.position.set(x - 9, 20, z + 5); this.moon.target.position.set(x, 0, z); }
     const t = this.time, w = 1 + .05 * Math.sin(t * 9.1) + .04 * Math.sin(t * 13.7); this.torch.position.set(f.x + 2.7, y + 6.4, f.y + 2.7); this.torch.target.position.set(f.x, y, f.y); this.torch.intensity = this.look.hero * (this.map.outdoor ? 2.5 : 2.75) * w * (this.dim ?? 1); this.torch.distance = this.map.outdoor ? 14 : 19;
     const cand = []; for (const l of this.steady) { const d = Math.hypot(l.x - f.x, l.z - f.y); if (d < 17) cand.push([l.power / (9 + d * d), l]); } for (const l of this.lampList) { const d = Math.hypot(l.x - f.x, l.z - f.y); if (d < 15) cand.push([1.6 * l.power / (6 + d * d), l]); } cand.sort((a, b) => b[0] - a[0]);
