@@ -1,27 +1,28 @@
 class_name Monster
 extends Figure
-## A creature of Act I. Fifteen kinds; each comes in ranks 1 to 12. A higher rank means more
+## A creature of Act I. Fifteen kinds, named after black Magic: The Gathering creatures (one
+## name per rank tier); each comes in ranks 1 to 12. A higher rank means more
 ## life, damage, defense and attack rating, a new name and a new colour. Packs sometimes hold
 ## a veteran a rank or two higher; unique sub-bosses and area bosses are higher still.
 
 ## Base numbers are rank 1. names: one per rank tier (ranks 1-3, 4-6, 7-9, 10-12).
 ## shot: missile kind for ranged attackers. elem: element of its attacks.
 const TYPES := {
-	"scrabbler": {"names": ["Scrabbler", "Gnasher", "Pitspawn", "Ashfiend"], "hp": 9, "dmg": [1, 4], "spd": 2.8, "xp": 8, "r": 0.28, "range": 0.95, "cd": 0.9, "blood": "5a0d0d"},
-	"bonewalker": {"names": ["Bonewalker", "Grave Knight", "Ossuary Guard", "Bone Lord"], "hp": 16, "dmg": [2, 6], "spd": 1.9, "xp": 14, "r": 0.3, "range": 1.0, "cd": 1.2, "blood": "6d675a"},
-	"hexcaller": {"names": ["Hexcaller", "Curse Weaver", "Dread Chanter", "Void Prophet"], "hp": 12, "dmg": [2, 6], "spd": 1.6, "xp": 20, "r": 0.3, "range": 6.5, "cd": 2.2, "shot": "hex", "elem": "lit", "blood": "3a1650"},
-	"brute": {"names": ["Tusked Brute", "Gore Hulk", "Pit Ogre", "Doom Brute"], "hp": 34, "dmg": [4, 9], "spd": 1.5, "xp": 30, "r": 0.4, "range": 1.15, "cd": 1.6, "blood": "4a0a0a"},
-	"warden": {"names": ["Gravewarden", "Tomb Warden", "Crypt Colossus", "Lampless Warden"], "hp": 40, "dmg": [5, 10], "spd": 1.9, "xp": 38, "r": 0.45, "range": 1.3, "cd": 1.4, "blood": "10252a"},
-	"rotling": {"names": ["Rotling", "Plague Walker", "Bloated Dead", "Carrion Lord"], "hp": 18, "dmg": [2, 5], "spd": 1.1, "xp": 12, "r": 0.32, "range": 1.0, "cd": 1.5, "blood": "3e4a1c"},
-	"gloomhound": {"names": ["Gloomhound", "Dusk Jackal", "Night Stalker", "Hellhound"], "hp": 11, "dmg": [2, 5], "spd": 3.6, "xp": 11, "r": 0.32, "range": 1.0, "cd": 1.0, "blood": "4a0d0d"},
-	"quillback": {"names": ["Quillback", "Spike Fiend", "Thorn Rat", "Razorspine"], "hp": 13, "dmg": [1, 4], "spd": 2.2, "xp": 13, "r": 0.3, "range": 5.5, "cd": 1.8, "shot": "quill", "blood": "5a2d0d"},
-	"bone_archer": {"names": ["Bone Archer", "Corpse Archer", "Grave Bowman", "Horror Archer"], "hp": 12, "dmg": [2, 5], "spd": 1.8, "xp": 16, "r": 0.3, "range": 7.0, "cd": 1.7, "shot": "arrow", "blood": "6d675a"},
-	"wraith": {"names": ["Wraith", "Gloam", "Black Soul", "Spectre"], "hp": 15, "dmg": [2, 6], "spd": 2.4, "xp": 18, "r": 0.3, "range": 1.0, "cd": 1.2, "elem": "cold", "float": true, "blood": "203040"},
-	"zealot": {"names": ["Zealot", "Flagellant", "Inquisitor", "Ash Templar"], "hp": 20, "dmg": [3, 7], "spd": 2.0, "xp": 20, "r": 0.32, "range": 1.6, "cd": 1.3, "blood": "5a0d0d"},
-	"reaver": {"names": ["Reaver", "Marauder", "Butcher", "Warlord"], "hp": 22, "dmg": [3, 7], "spd": 2.3, "xp": 20, "r": 0.33, "range": 1.1, "cd": 1.2, "blood": "5a0d0d"},
-	"moonsister": {"names": ["Moon Sister", "Dark Ranger", "Vile Huntress", "Night Lancer"], "hp": 14, "dmg": [2, 6], "spd": 2.2, "xp": 20, "r": 0.3, "range": 7.5, "cd": 1.6, "shot": "arrow", "blood": "5a0d0d"},
-	"spitter": {"names": ["Spitter", "Bile Toad", "Plague Belcher", "Mire Horror"], "hp": 24, "dmg": [3, 6], "spd": 1.2, "xp": 22, "r": 0.36, "range": 5.5, "cd": 2.0, "shot": "bile", "elem": "pois", "blood": "3e4a1c"},
-	"thornback": {"names": ["Thornback", "Briar Beast", "Bramble Hulk", "Old Growth"], "hp": 46, "dmg": [5, 11], "spd": 1.3, "xp": 40, "r": 0.42, "range": 1.2, "cd": 1.6, "blood": "2d3a12"},
+	"scrabbler": {"names": ["Typhoid Rats", "Plague Rats", "Crypt Rats", "Rat Colony"], "hp": 9, "dmg": [1, 4], "spd": 2.8, "xp": 8, "r": 0.28, "range": 0.95, "cd": 0.9, "blood": "5a0d0d"},
+	"bonewalker": {"names": ["Drudge Skeletons", "Reassembling Skeleton", "Death Baron", "Lord of the Undead"], "hp": 16, "dmg": [2, 6], "spd": 1.9, "xp": 14, "r": 0.3, "range": 1.0, "cd": 1.2, "blood": "6d675a"},
+	"hexcaller": {"names": ["Vampire Hexmage", "Cabal Archon", "Witch of the Moors", "Liliana's Devotee"], "hp": 12, "dmg": [2, 6], "spd": 1.6, "xp": 20, "r": 0.3, "range": 6.5, "cd": 2.2, "shot": "hex", "elem": "lit", "blood": "3a1650"},
+	"brute": {"names": ["Phyrexian Ghoul", "Phyrexian Rager", "Phyrexian Hulk", "Phyrexian Obliterator"], "hp": 34, "dmg": [4, 9], "spd": 1.5, "xp": 30, "r": 0.4, "range": 1.15, "cd": 1.6, "blood": "4a0a0a"},
+	"warden": {"names": ["Abyssal Gatekeeper", "Abyssal Persecutor", "Lord of the Pit", "Grave Titan"], "hp": 40, "dmg": [5, 10], "spd": 1.9, "xp": 38, "r": 0.45, "range": 1.3, "cd": 1.4, "blood": "10252a"},
+	"rotling": {"names": ["Walking Corpse", "Scathe Zombies", "Diregraf Ghoul", "Carrion Feeder"], "hp": 18, "dmg": [2, 5], "spd": 1.1, "xp": 12, "r": 0.32, "range": 1.0, "cd": 1.5, "blood": "3e4a1c"},
+	"gloomhound": {"names": ["Hollow Dogs", "Nightmare", "Bloodhunter Bat", "Vampire Nighthawk"], "hp": 11, "dmg": [2, 5], "spd": 3.6, "xp": 11, "r": 0.32, "range": 1.0, "cd": 1.0, "blood": "4a0d0d"},
+	"quillback": {"names": ["Carrion Beetles", "Giant Cockroach", "Bog Imp", "Dusk Imp"], "hp": 13, "dmg": [1, 4], "spd": 2.2, "xp": 13, "r": 0.3, "range": 5.5, "cd": 1.8, "shot": "quill", "blood": "5a2d0d"},
+	"bone_archer": {"names": ["Skeleton Archer", "Royal Assassin", "Nezumi Cutthroat", "Okiba-Gang Shinobi"], "hp": 12, "dmg": [2, 5], "spd": 1.8, "xp": 16, "r": 0.3, "range": 7.0, "cd": 1.7, "shot": "arrow", "blood": "6d675a"},
+	"wraith": {"names": ["Bog Wraith", "Dread Shade", "Looming Shade", "Nantuko Shade"], "hp": 15, "dmg": [2, 6], "spd": 2.4, "xp": 18, "r": 0.3, "range": 1.0, "cd": 1.2, "elem": "cold", "float": true, "blood": "203040"},
+	"zealot": {"names": ["Order of the Ebon Hand", "Black Knight", "Knight of Malice", "Knight of the Ebon Legion"], "hp": 20, "dmg": [3, 7], "spd": 2.0, "xp": 20, "r": 0.32, "range": 1.6, "cd": 1.3, "blood": "5a0d0d"},
+	"reaver": {"names": ["Gutless Ghoul", "Skinrender", "Bloodthrone Vampire", "Sengir Vampire"], "hp": 22, "dmg": [3, 7], "spd": 2.3, "xp": 20, "r": 0.33, "range": 1.1, "cd": 1.2, "blood": "5a0d0d"},
+	"moonsister": {"names": ["Hypnotic Specter", "Liliana's Specter", "Abyssal Specter", "Vampire Aristocrat"], "hp": 14, "dmg": [2, 6], "spd": 2.2, "xp": 20, "r": 0.3, "range": 7.5, "cd": 1.6, "shot": "hex", "float": true, "blood": "1a1020"},
+	"spitter": {"names": ["Festering Newt", "Plague Belcher", "Phyrexian Plaguelord", "Massacre Wurm"], "hp": 24, "dmg": [3, 6], "spd": 1.2, "xp": 22, "r": 0.36, "range": 5.5, "cd": 2.0, "shot": "bile", "elem": "pois", "blood": "3e4a1c"},
+	"thornback": {"names": ["Gurmag Angler", "Krovikan Horror", "Thrashing Wumpus", "Archfiend of Despair"], "hp": 46, "dmg": [5, 11], "spd": 1.3, "xp": 40, "r": 0.42, "range": 1.2, "cd": 1.6, "blood": "2d3a12"},
 }
 ## Unique monster modifiers, like Diablo II's.
 const MODS := {"strong": "Extra Strong", "fast": "Extra Fast", "stone": "Stone Skin", "fire": "Fire Enchanted",
@@ -58,9 +59,29 @@ var dying := 0.0
 var death_frame := 0
 var leader: Monster = null
 var draw_scale := 1.0
+# what the heroes' skills do to it
+var stun := 0.0
+var fear := 0.0
+var weak := 0.0             # % less damage dealt, while weak_t lasts
+var weak_t := 0.0
+var vuln := 0.0             # % more damage taken, while vuln_t lasts
+var vuln_t := 0.0
+var blind_t := 0.0          # Darkness: can barely see
+var confuse_t := 0.0        # Delirium: attacks the nearest creature
+var bait_t := 0.0           # Lure of the Grave: the others go for this one
+var reflect := 0.0          # Torment: % of its blows' damage it takes back, while reflect_t lasts
+var reflect_t := 0.0
+var tap := 0.0              # Vampiric Embrace: % of damage done to it heals the hero, while tap_t lasts
+var tap_t := 0.0
+var dot_dps := 0.0          # burning or rotting, while dot_t lasts
+var dot_t := 0.0
+var dot_acc := 0.0
+var dot_color := Color.WHITE
+var corpse_t := 0.0         # after death: how long the body lies (Liliana raises and bursts them)
 
 
-func setup(t: String, at: Vector2, r: int, as_role := "normal") -> void:
+## keep_mods: the mods it had before (a monster put back when the hero returns), else rolled.
+func setup(t: String, at: Vector2, r: int, as_role := "normal", keep_mods = null) -> void:
 	kind = t
 	d = TYPES[t]
 	rank = clampi(r, 1, 12)
@@ -83,11 +104,11 @@ func setup(t: String, at: Vector2, r: int, as_role := "normal") -> void:
 		draw_scale = 1.12
 		var pool := MODS.keys()
 		pool.shuffle()
-		mods = pool.slice(0, 1 if randf() < 0.5 else 2)
+		mods = pool.slice(0, 1 if randf() < 0.5 else 2) if keep_mods == null else keep_mods
 	elif is_boss:
 		hpm *= 2.6; dmm *= 1.2; xpm *= 12.0
 		draw_scale = 1.3
-		mods = [["strong", "fast", "stone", "fire", "cold"].pick_random()]
+		mods = [["strong", "fast", "stone", "fire", "cold"].pick_random()] if keep_mods == null else keep_mods
 	if "strong" in mods:
 		dmm *= 1.5
 	if "fast" in mods:
@@ -110,6 +131,53 @@ func setup(t: String, at: Vector2, r: int, as_role := "normal") -> void:
 
 static func type_name(t: String, r: int) -> String:
 	return TYPES[t].names[clampi((r - 1) / 3, 0, 3)]
+
+
+## Damage multiplier from curses and shouts that weaken it.
+func dmg_mult() -> float:
+	return 1.0 - weak / 100.0 if weak_t > 0.0 else 1.0
+
+
+## A skill's lingering effects (see Skills): weak, vuln, reflect, tap (%) and slow last dur
+## seconds; fear and stun give their own seconds; blind, confuse and bait last dur seconds.
+## Bosses ignore fear, blinding and confusion, and shrug off most of a stun.
+func afflict(debuff: Dictionary, dur: float) -> void:
+	if debuff.has("reflect"):
+		reflect = maxf(reflect if reflect_t > 0.0 else 0.0, debuff.reflect)
+		reflect_t = maxf(reflect_t, dur)
+	if debuff.has("tap"):
+		tap = maxf(tap if tap_t > 0.0 else 0.0, debuff.tap)
+		tap_t = maxf(tap_t, dur)
+	if debuff.has("bait"):
+		bait_t = maxf(bait_t, dur)
+	if not is_boss:
+		if debuff.has("blind"):
+			blind_t = maxf(blind_t, dur)
+		if debuff.has("confuse"):
+			confuse_t = maxf(confuse_t, dur)
+	if debuff.has("weak"):
+		weak = maxf(weak if weak_t > 0.0 else 0.0, debuff.weak)
+		weak_t = maxf(weak_t, dur)
+	if debuff.has("vuln"):
+		vuln = maxf(vuln if vuln_t > 0.0 else 0.0, debuff.vuln)
+		vuln_t = maxf(vuln_t, dur)
+	if debuff.has("slow"):
+		slow = maxf(slow, dur * debuff.slow if debuff.slow <= 1 else debuff.slow)
+	if debuff.has("fear") and not is_boss:
+		fear = maxf(fear, debuff.fear)
+	if debuff.has("stun") and not is_boss:
+		stun = maxf(stun, debuff.stun)
+	elif debuff.has("stun"):
+		stun = maxf(stun, debuff.stun * 0.3)   # bosses shrug most of it off
+
+
+## Burn or rot: total damage spread over dur seconds; a stronger one replaces a weaker.
+func add_dot(total: float, dur: float, col: Color) -> void:
+	var dps := total / dur
+	if dot_t <= 0.0 or dps * dur >= dot_dps * dot_t:
+		dot_dps = dps
+		dot_t = dur
+		dot_color = col
 
 
 func elem() -> String:
@@ -142,6 +210,12 @@ func _process(dt: float) -> void:
 	if dying > 0.0:
 		_animate_death(dt)
 		return
+	if dead:
+		corpse_t -= dt
+		if corpse_t <= 0.0:
+			main.corpses.erase(self)
+			queue_free()
+		return
 	var player: Player = main.player
 	var near := wpos.distance_to(player.wpos)
 	# only show what the hero has seen (indoors) or what is near enough to make out
@@ -155,14 +229,46 @@ func _process(dt: float) -> void:
 	tick_action(dt)
 	hit = maxf(0.0, hit - dt)
 	slow = maxf(0.0, slow - dt)
+	stun = maxf(0.0, stun - dt)
+	fear = maxf(0.0, fear - dt)
+	weak_t = maxf(0.0, weak_t - dt)
+	vuln_t = maxf(0.0, vuln_t - dt)
+	blind_t = maxf(0.0, blind_t - dt)
+	confuse_t = maxf(0.0, confuse_t - dt)
+	bait_t = maxf(0.0, bait_t - dt)
+	reflect_t = maxf(0.0, reflect_t - dt)
+	tap_t = maxf(0.0, tap_t - dt)
 	cd -= dt * (0.6 if slow > 0.0 else 1.0)
 	moving = false
 	if hit > 0.0:
 		modulate = Color(2.6, 2.6, 2.6)
+	elif stun > 0.0:
+		modulate = Color(1.5, 1.4, 0.8)
 	elif slow > 0.0:
 		modulate = Color(0.6, 0.85, 1.5)
+	elif vuln_t > 0.0 or weak_t > 0.0 or reflect_t > 0.0 or tap_t > 0.0 or confuse_t > 0.0 or blind_t > 0.0 or bait_t > 0.0:
+		modulate = Color(1.15, 0.7, 1.35)
 	else:
 		modulate = Color.WHITE
+	if dot_t > 0.0:
+		dot_t -= dt
+		dot_acc += dot_dps * dt
+		if dot_acc >= maxf(1.0, dot_dps * 0.5):
+			var n := floori(dot_acc)
+			dot_acc -= n
+			main.damage_monster(self, n, dot_color)
+			if dead:
+				return
+	if stun > 0.0:
+		sync_position()
+		queue_redraw()
+		return
+	if fear > 0.0:
+		moving = move_by((wpos - player.wpos).normalized() * speed * 0.8 * dt) > 0.0
+		face(wpos - player.wpos)
+		sync_position()
+		queue_redraw()
+		return
 	_think(dt, player)
 	sync_position()
 	queue_redraw()
@@ -170,8 +276,12 @@ func _process(dt: float) -> void:
 
 func _think(dt: float, player: Player) -> void:
 	var dist := wpos.distance_to(player.wpos)
+	if confuse_t > 0.0 and _fight_others(dt):
+		return
+	if blind_t > 0.0 and dist > 2.0:
+		aggro = false
 	if not aggro:
-		var sight := 9.0 if dungeon.outdoor else 7.5
+		var sight := (9.0 if dungeon.outdoor else 7.5) if blind_t <= 0.0 else 2.0
 		if dist < sight and dungeon.los(wpos, player.wpos):
 			wake()
 		else:
@@ -197,7 +307,8 @@ func _think(dt: float, player: Player) -> void:
 			var dir := (player.wpos - wpos).normalized()
 			var shot: String = d.shot
 			var v := 9.0 if shot == "arrow" else (7.0 if shot == "quill" else 5.5)
-			main.spawn_shot(self, shot, wpos + dir * 0.4, dir * v, dmg, elem())
+			var m := dmg_mult()
+			main.spawn_shot(self, shot, wpos + dir * 0.4, dir * v, [roundi(dmg[0] * m), roundi(dmg[1] * m)], elem())
 			Game.play("bolt")
 		if dist < 2.5:
 			moving = move_by((wpos - player.wpos).normalized() * spd * 0.7 * dt) > 0.0
@@ -209,6 +320,17 @@ func _think(dt: float, player: Player) -> void:
 			play_action("attack", 0.5)
 			_melee(player)
 		return
+	# a minion in the way gets attacked instead
+	if not ranged:
+		for mi in main.minions:
+			if not mi.dead and mi.wpos.distance_to(wpos) <= d.range + mi.radius:
+				face(mi.wpos - wpos)
+				if cd <= 0.0:
+					cd = attack_cd
+					play_action("attack", 0.5)
+					if randf() < 0.75:
+						mi.take_hit(roundi(randi_range(dmg[0], dmg[1]) * dmg_mult()))
+				return
 	repath -= dt
 	if repath <= 0.0 or path.is_empty():
 		if sees and dist < 3.0:
@@ -218,6 +340,37 @@ func _think(dt: float, player: Player) -> void:
 		repath = 0.45 + randf() * 0.35
 	if not path.is_empty():
 		moving = follow(spd, dt)
+
+
+## Delirium: go for the nearest other monster (a lured one first) and hit it. False if none is near.
+func _fight_others(dt: float) -> bool:
+	var foe: Monster = null
+	var bd := 6.0
+	for o in main.monsters:
+		if o == self or o.dead:
+			continue
+		var dd: float = o.wpos.distance_to(wpos) - (4.0 if o.bait_t > 0.0 else 0.0)
+		if dd < bd:
+			bd = dd
+			foe = o
+	if foe == null:
+		return false
+	var dist := wpos.distance_to(foe.wpos)
+	var reach: float = d.range if ranged else d.range + foe.radius
+	if dist <= reach:
+		face(foe.wpos - wpos)
+		path.clear()
+		if cd <= 0.0:
+			cd = attack_cd
+			play_action("attack", 0.5)
+			main.damage_monster(foe, roundi(randi_range(dmg[0], dmg[1]) * dmg_mult()), Color("d080ff"))
+	else:
+		repath -= dt
+		if repath <= 0.0 or path.is_empty():
+			path = dungeon.find_path(wpos, foe.wpos, radius)
+			repath = 0.4
+		moving = follow(speed * (0.5 if slow > 0.0 else 1.0), dt)
+	return true
 
 
 ## Wake this monster and the ones around it.
@@ -234,7 +387,7 @@ func _melee(player: Player) -> void:
 		return
 	if player.try_block():
 		return
-	var amount := randi_range(dmg[0], dmg[1])
+	var amount := roundi(randi_range(dmg[0], dmg[1]) * dmg_mult())
 	var e := elem()
 	if e == "fire" or e == "cold":
 		# enchanted: the hit carries the element on top of the blow
@@ -242,14 +395,18 @@ func _melee(player: Player) -> void:
 		player.take_hit(int(ceil(amount * 0.6)), e, null)
 	else:
 		player.take_hit(amount, e, self)
+	if reflect_t > 0.0 and not dead:
+		main.damage_monster(self, maxi(1, roundi(amount * reflect / 100.0)), Color("c060ff"))
 	if "manaburn" in mods:
 		player.mp = maxf(0.0, player.mp - amount * 1.5)
 
 
-## Topple, sink and fade, then free.
+## Topple and lie as a corpse for a while, then fade and free.
 func die() -> void:
 	dead = true
 	dying = 0.9
+	corpse_t = 45.0
+	dot_t = 0.0
 	highlighted = false
 	z_index = -1
 	if light:
@@ -261,10 +418,10 @@ func _animate_death(dt: float) -> void:
 	dying -= dt
 	var t := 1.0 - dying / 0.9
 	death_frame = mini(7, int(t * 1.6 * 8.0))
-	modulate = Color(0.75, 0.7, 0.7, clampf(dying * 2.5, 0.0, 1.0))
+	modulate = Color(0.75, 0.7, 0.7).lerp(Color(0.55, 0.5, 0.5), t)
 	queue_redraw()
 	if dying <= 0.0:
-		queue_free()
+		main.add_corpse(self)
 
 
 # ---------- drawing ----------

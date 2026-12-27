@@ -12,15 +12,15 @@ const NPCS := {
 	"vendor": {"name": "Garrick the Smith", "tint": Color(0.85, 0.7, 0.5)},
 }
 const ELDER_LINES := [
-	"The lamps of Vell went dark the night the abbey fell silent. Go north through the gate, across the Ashen Moor. Grisk the Gnawer hunts there.",
-	"The Gallows Fields lie past the moor. Hangman Orrel still keeps his rope. Touch every waypoint you find; they will bring you home.",
-	"Beneath the fields is Hollowroot Cave. Mother Cinder breeds her spitters in the deep roots. Carry draughts against her bile.",
-	"The cave opens into the Sunken Ossuary, where Ossric the Unburied walks. Bones remember. Strike them hard.",
-	"Beyond the ossuary, the Witherwood. Old Thornhide is older than this town. Watch for the archers in the trees.",
-	"The Ruins of Calder were our sister town. The Pale Huntress hunts there now. She will not miss twice.",
-	"The Abbey of Vell. The Hollow Abbot reads his black prayers there. Lightning answers him; seek things that resist it.",
-	"Below the abbey lies the Lampless Deep, and the Lampless King. End him, and the lamps of Vell may burn again.",
-	"The Lampless King is dead. The lamps of Vell are lit again. Rest, wanderer.",
+	"Phyrexian oil seeps up through the mire, and the dead rise compleated. Sheoldred, the Apocalypse is waking beneath the swamp. Begin in the Blackwater Fen; Ayara, First of Locthwain hunts there.",
+	"Past the fen lies Gallows Bog. Kalitas, Traitor of Ghet feeds on the hanged. Touch every waypoint you find; they will bring you home.",
+	"Under the bog is Leechroot Hollow. Sidisi, Brood Tyrant breeds her spawn in the deep roots. Carry draughts against her bile.",
+	"The hollow opens into the Drowned Ossuary, where the Lord of Tresserhorn walks. Bones remember. Strike them hard.",
+	"Beyond the ossuary, Rotwillow Swamp. Grimgrin, Corpse-Born grows fat on the drowned. Watch for the specters overhead.",
+	"The Ruins of Graymire were a town once. Drana, Liberator of Malakir rules them now. She does not miss twice.",
+	"The Cathedral of Whispers. Ob Nixilis, the Fallen keeps its black altar. Lightning answers him; seek things that resist it.",
+	"Below the cathedral lies the Phyrexian Sanctum, and Sheoldred herself. End her, planeswalker, and the mire may yet heal.",
+	"Sheoldred has fallen. The oil stops rising. Rest, planeswalker; other planes will need you.",
 ]
 
 @onready var dungeon: Dungeon = $Dungeon
@@ -36,6 +36,8 @@ var state := "title"      # title | play | dead
 var area := 0
 var player: Player
 var monsters: Array = []
+var minions: Array = []       # creatures fighting for the hero (Minion)
+var corpses: Array = []       # dead monsters still lying where they fell
 var drops: Array = []
 var objects: Array = []   # Interactables in this area
 var boss: Monster = null
@@ -57,10 +59,11 @@ var fps_check := [0.0, 0]     # first seconds of play in the browser: [time, fra
 var flat: Node2D          # flat things on the ground (waypoints, stairs down), under the world
 
 var area_seeds: Array = []
-var area_state: Array = []    # per area: visited, waypoint, killed {uid: true}, seen, drops
+var area_state: Array = []    # per area this game: visited, waypoint, opened, killed {uid: true}, seen, drops, monsters
 var tp = null                 # the open town portal: {"area": i, "wpos": Vector2}
 var stock := {"vendor": [], "healer": []}
 var bosses_killed := 0
+var saver: SaveGame            # saved heroes (desktop file or the shop account)
 ## The browser build (or `-- --web` on desktop, to test it): starts at medium quality, uses the
 ## mipmap-free bloom at high, and drops to low by itself if the first seconds run slowly.
 var web := OS.has_feature("web") or "--web" in OS.get_cmdline_user_args()
@@ -74,6 +77,12 @@ func _ready() -> void:
 	move_child(flat, floor_fx.get_index() + 1)
 	_build_post()
 	_build_ambient()
+	saver = SaveGame.new()
+	saver.main = self
+	if "--autotest" in OS.get_cmdline_user_args() or "--bench" in OS.get_cmdline_user_args():
+		saver.dir = OS.get_cache_dir().path_join("innistrad-test-saves")
+		DirAccess.make_dir_recursive_absolute(saver.dir)
+	add_child(saver)
 	new_game()
 	hud.setup(self)
 	if "--autotest" in OS.get_cmdline_user_args():
@@ -89,12 +98,10 @@ func _ready() -> void:
 func new_game() -> void:
 	if player:
 		player.queue_free()
-	area_seeds.clear()
-	area_state.clear()
-	for i in Act.count():
-		area_seeds.append(randi())
-		area_state.append({"visited": false, "waypoint": i == 0, "killed": {}, "seen": PackedByteArray(), "drops": []})
-	tp = null
+	for mi in minions:
+		mi.queue_free()
+	minions.clear()
+	reset_act()
 	bosses_killed = 0
 	player = PlayerScene.instantiate()
 	player.main = self
@@ -110,6 +117,19 @@ func new_game() -> void:
 	load_area(0, "start")
 
 
+## A new game of the act: new layouts, every area unvisited and full of monsters, no town portal.
+## monsters stays null until the hero first enters; then it holds the living ones he left behind.
+## opened: the area boss died in some game, so the way on stays open even though he is back.
+func reset_act() -> void:
+	area_seeds.clear()
+	area_state.clear()
+	for i in Act.count():
+		area_seeds.append(randi())
+		area_state.append({"visited": false, "waypoint": i == 0, "opened": false, "killed": {}, "seen": PackedByteArray(),
+			"drops": [], "monsters": null})
+	tp = null
+
+
 func in_town() -> bool:
 	return area == 0
 
@@ -121,6 +141,36 @@ func _save_area() -> void:
 		return
 	area_state[area].seen = dungeon.seen.duplicate()
 	area_state[area].drops = drops.duplicate()
+	if not in_town():
+		area_state[area].monsters = _monster_records()
+
+
+## The living monsters of this area as data, to put back when the hero returns.
+func _monster_records() -> Array:
+	var alive: Array = monsters.filter(func(m): return not m.dead)
+	var list: Array = []
+	for m in alive:
+		var lead: int = alive.find(m.leader) if is_instance_valid(m.leader) else -1
+		list.append({"kind": m.kind, "wpos": m.wpos, "rank": m.rank, "role": m.role, "hp": m.hp, "uid": m.uid,
+			"mods": m.mods.duplicate(), "name": m.display_name, "leader": lead})
+	return list
+
+
+## Put back the monsters the hero left here, hurt as they were.
+func _repopulate(list: Array) -> void:
+	var made: Array = []
+	for r in list:
+		var m := spawn_monster(r.kind, r.wpos, r.rank, r.role, r.mods)
+		m.hp = mini(r.hp, m.max_hp)
+		m.uid = r.uid
+		m.display_name = r.name
+		if m.is_boss:
+			boss = m
+		made.append(m)
+	for i in list.size():
+		var li: int = list[i].leader
+		if li >= 0 and li < list.size():
+			made[i].leader = made[li]
 
 
 ## Build area i and put the hero in it. arrive: start (from the previous area), back (from
@@ -130,6 +180,9 @@ func load_area(i: int, arrive: String) -> void:
 	for m in monsters:
 		m.queue_free()
 	monsters.clear()
+	for c in corpses:
+		c.queue_free()
+	corpses.clear()
 	for o in objects:
 		o.queue_free()
 	objects.clear()
@@ -139,7 +192,10 @@ func load_area(i: int, arrive: String) -> void:
 	floor_fx.decals.clear()
 	floor_fx.rings.clear()
 	for c in world.get_children():
-		if c is Projectile:
+		if c is Projectile or (c is Monster and c.dead):
+			c.queue_free()
+	for c in get_children() + flat.get_children():
+		if c is SkillFx:
 			c.queue_free()
 	hovered_monster = null
 	hovered_drop = null
@@ -163,12 +219,17 @@ func load_area(i: int, arrive: String) -> void:
 	_place_objects()
 	if not in_town():
 		_place_braziers()
-		_populate()
+		if stt.monsters == null:
+			_populate()
+		else:
+			_repopulate(stt.monsters)
 	else:
 		_restock()
 	var keep := ["townsfolk"]
 	for m in monsters:
 		keep.append(m.kind)
+	for mi in minions:
+		keep.append(mi.kind)
 	Game.trim_sheets(keep)
 	match arrive:
 		"start":
@@ -183,6 +244,14 @@ func load_area(i: int, arrive: String) -> void:
 		"town_tp":
 			player.wpos = dungeon.spot_near(dungeon.waypoint + Vector2(0, 2.5), 0.6)
 	player.path.clear()
+	player.lunge = {}
+	player.body.position = Vector2.ZERO
+	for mi in minions:
+		mi.dungeon = dungeon
+		mi.wpos = dungeon.spot_near(player.wpos + Vector2(randf_range(-1.5, 1.5), randf_range(-1.5, 1.5)), 0.4)
+		mi.path.clear()
+		mi.target = null
+		mi.sync_position()
 	player.target_monster = null
 	player.target_drop = null
 	player.target_obj = null
@@ -193,12 +262,13 @@ func load_area(i: int, arrive: String) -> void:
 	hud.refresh()
 	if state == "play":
 		_announce()
+		saver.save_now()
 
 
 func _announce() -> void:
 	var a := Act.area(area)
 	if in_town():
-		show_msg(a.name, "Act I · the last lit town", 3.5)
+		show_msg(a.name, "Act I · the last town above the mire", 3.5)
 	else:
 		var kind := "Wilderness" if a.kind == "open" else "Dungeon"
 		show_msg(a.name, "Act I · %s · area %d of %d" % [kind, area, Act.count() - 1], 3.5)
@@ -223,7 +293,7 @@ func _place_objects() -> void:
 	if area < Act.count() - 1:
 		var e := Interactable.new()
 		e.setup_portal(dungeon.exit, dungeon.exit_style, area + 1, true)
-		e.sealed = not in_town() and not stt.killed.has("boss")
+		e.sealed = not in_town() and not stt.killed.has("boss") and not stt.opened
 		exit_portal = _add_object(e)
 	if area > 0:
 		var b := Interactable.new()
@@ -236,7 +306,7 @@ func _place_objects() -> void:
 			_add_object(t)
 		elif tp.area == area:
 			t.setup_tportal(tp.wpos, 0)
-			t.label = "Town Portal to Vell's Hollow"
+			t.label = "Town Portal to Mirewatch"
 			_add_object(t)
 	if in_town():
 		for role in NPCS:
@@ -290,7 +360,7 @@ func _populate() -> void:
 				continue
 			var lead := spawn_monster(type, p, r + 2, "unique")
 			lead.uid = uid
-			lead.display_name = Act.unique_name()
+			lead.display_name = Act.unique_name(area, k)
 			for n in randi_range(3, 5):
 				var mm := spawn_monster(type, dungeon.spot_near(p, 2.0), r + 1, "minion")
 				mm.leader = lead
@@ -315,22 +385,31 @@ func _populate() -> void:
 			mm.leader = boss
 
 
-func spawn_monster(type: String, at: Vector2, rank: int, role := "normal") -> Monster:
+func spawn_monster(type: String, at: Vector2, rank: int, role := "normal", mods = null) -> Monster:
 	var m: Monster = MonsterScene.instantiate()
 	m.main = self
 	m.dungeon = dungeon
 	var r: float = Monster.TYPES[type].r
 	if not dungeon.is_free(at, r):
 		at = dungeon.spot_near(at, 1.5, r)
-	m.setup(type, at, rank, role)
+	m.setup(type, at, rank, role, mods)
 	world.add_child(m)
 	monsters.append(m)
 	return m
 
 
-func start_game() -> void:
+## Carry on with a saved hero (SaveGame.snapshot), waking in Mirewatch.
+func continue_game(d: Dictionary) -> void:
+	SaveGame.restore(self, d)
+	show_msg("Mirewatch", "Welcome back, %s." % Player.CLASSES[player.cls].name, 3.5)
+
+
+func start_game(cls: String = Game.hero_class) -> void:
+	Game.hero_class = cls
+	player.set_class(cls)
 	state = "play"
-	show_msg("Vell's Hollow", "Speak with Elder Maelis, then take the north gate onto the Ashen Moor.", 5.0)
+	saver.save_now()
+	show_msg("Mirewatch", "Speak with Elder Maelis, then take the north gate into the Blackwater Fen.", 5.0)
 
 
 # ---------- using things ----------
@@ -407,7 +486,7 @@ func open_town_portal() -> void:
 	tp = {"area": area, "wpos": at}
 	var o := Interactable.new()
 	o.setup_tportal(at, 0)
-	o.label = "Town Portal to Vell's Hollow"
+	o.label = "Town Portal to Mirewatch"
 	_add_object(o)
 	Game.play("nova")
 	burst(at, Color("8ec8ff"), 20, 1.6, 30.0, 0.7, 2.5)
@@ -502,8 +581,8 @@ func burst(at: Vector2, color: Color, n: int, speed := 2.5, z := 14.0, life := 0
 	particles.burst(at, color, n, speed, z, life, size)
 
 
-func add_ring(at: Vector2, max_radius: float, life: float, click_mark: bool) -> void:
-	floor_fx.rings.append([at, max_radius, life, life, click_mark])
+func add_ring(at: Vector2, max_radius: float, life: float, click_mark: bool, color := Color(0.63, 0.82, 1.0)) -> void:
+	floor_fx.rings.append([at, max_radius, life, life, click_mark, color])
 
 
 func flash(at: Vector2) -> void:
@@ -539,7 +618,7 @@ func hit_stop(duration: float) -> void:
 
 func no_mana() -> void:
 	if no_mana_timer <= 0.0:
-		floater(player.wpos, "Not enough mana", Color("8ea4ff"))
+		floater(player.wpos, "Not enough %s" % Skills.RESOURCE[player.cls].name, Color("8ea4ff"))
 		no_mana_timer = 1.0
 
 
@@ -549,16 +628,22 @@ func spawn_shot(src, kind: String, at: Vector2, vel: Vector2, dmg: Array, elem: 
 	world.add_child(p)
 
 
-func damage_monster(m: Monster, dmg: int, color: Color) -> void:
+## Returns the damage actually dealt (curses that make a monster vulnerable add to it).
+func damage_monster(m: Monster, dmg: int, color: Color) -> int:
 	if m.dead:
-		return
+		return 0
+	if m.vuln_t > 0.0:
+		dmg = roundi(dmg * (1.0 + m.vuln / 100.0))
 	m.hp -= dmg
 	m.hit = 0.12
+	if m.tap_t > 0.0 and not player.dead:
+		player.hp = minf(player.st.max_hp, player.hp + dmg * m.tap / 100.0)
 	if not m.aggro:
 		m.wake()
 	floater(m.wpos, str(dmg), color)
 	if m.hp <= 0:
 		kill_monster(m)
+	return dmg
 
 
 func kill_monster(m: Monster) -> void:
@@ -584,9 +669,12 @@ func kill_monster(m: Monster) -> void:
 	if hovered_monster == m:
 		hovered_monster = null
 	player.gain_xp(m.xp)
+	player.on_kill(m)
 	_drop_loot(m)
 	if m.uid != "":
 		area_state[area].killed[m.uid] = true
+		if m.uid == "boss":
+			area_state[area].opened = true
 	if m == boss:
 		boss = null
 		bosses_killed = maxi(bosses_killed, area)
@@ -594,9 +682,10 @@ func kill_monster(m: Monster) -> void:
 			exit_portal.sealed = false
 		Game.play("level")
 		if Act.area(area).boss.get("act_boss", false):
-			show_msg("Act I complete", "%s is dead. The lamps of Vell burn again. Press T to go home." % m.display_name, 7.0)
+			show_msg("Act I complete", "%s is dead. The mire is free of her oil. Press T to go home." % m.display_name, 7.0)
 		else:
 			show_msg("%s falls" % m.display_name, "The way on to %s is open." % Act.area(area + 1).name, 3.5)
+		saver.save_now()
 
 
 func _add_drop(d: Dictionary, near: Vector2) -> void:
@@ -690,9 +779,31 @@ func show_msg(title: String, sub: String, dur := 3.0) -> void:
 
 
 func _on_level_up(level: int) -> void:
-	var extra := " You learned Frost Nova: press Space." if level == 3 else ""
-	show_msg("Level %d" % level, "5 new stat points: press C to spend them.%s" % extra, 3.5)
+	var extra := ""
+	if level in Skills.ROW_LVL:
+		extra = "\nA new row of skills has opened."
+	show_msg("Level %d" % level, "5 stat points (C) and a skill point (S) to spend.%s" % extra, 4.5)
 	hud.refresh()
+	saver.save_now()
+
+
+## A dead monster now lies as a corpse; only the newest 60 are kept.
+func add_corpse(m: Monster) -> void:
+	corpses.append(m)
+	if corpses.size() > 60:
+		corpses.pop_front().queue_free()
+
+
+func remove_corpse(m: Monster) -> void:
+	corpses.erase(m)
+	m.queue_free()
+
+
+## Up to n corpses within r of a point, nearest first.
+func corpses_near(at: Vector2, r: float, n: int) -> Array:
+	var list := corpses.filter(func(c): return c.wpos.distance_to(at) <= r)
+	list.sort_custom(func(a, b): return a.wpos.distance_to(at) < b.wpos.distance_to(at))
+	return list.slice(0, n)
 
 
 # ---------- input ----------
@@ -715,15 +826,21 @@ func _unhandled_input(event: InputEvent) -> void:
 				hold_timer = 0.2
 				_primary_click()
 		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			player.cast_fire(mouse_world())
+			use_slot(1)
 	elif event.is_action_pressed("drink_heal"):
 		player.drink("hp")
 	elif event.is_action_pressed("drink_mana"):
 		player.drink("mp")
-	elif event.is_action_pressed("cast_fire"):
-		player.cast_fire(mouse_world())
-	elif event.is_action_pressed("cast_nova"):
-		player.cast_nova()
+	elif event.is_action_pressed("skill_1"):
+		_skill_key(0)
+	elif event.is_action_pressed("skill_2"):
+		_skill_key(1)
+	elif event.is_action_pressed("skill_3"):
+		_skill_key(2)
+	elif event.is_action_pressed("skill_4"):
+		_skill_key(3)
+	elif event.is_action_pressed("toggle_skills"):
+		hud.toggle_skills()
 	elif event.is_action_pressed("toggle_inv"):
 		hud.toggle_inv()
 	elif event.is_action_pressed("toggle_char"):
@@ -740,6 +857,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		floater(player.wpos, "%s quality" % Game.QUALITY_NAMES[Game.quality], Color("bbbbbb"))
 	elif event.is_action_pressed("close"):
 		hud.close_panels()
+
+
+## Keys 1-4, as the F keys in Diablo II: over a skill in the skill tree or the skill picker they
+## bind it to the key, otherwise they put the key's skill on the right mouse button.
+func _skill_key(k: int) -> void:
+	var id: String = hud.hovered_skill
+	if id != "" and player.skill_level(id) > 0 and not Skills.is_passive(id):
+		player.bind_key(k, id)
+		floater(player.wpos, "%s on key %d" % [Skills.SKILLS[id].name, k + 1], Color("c8a165"))
+	elif player.select_key(k):
+		floater(player.wpos, Skills.SKILLS[player.bar[1]].name, Color("c8a165"))
+
+
+## Use a mouse-button skill at the cursor, on the monster under it if there is one.
+func use_slot(i: int) -> void:
+	_update_hover()
+	player.use_slot(i, hovered_monster.wpos if hovered_monster else mouse_world(), hovered_monster)
 
 
 func _primary_click() -> void:
@@ -894,6 +1028,12 @@ func _separate() -> void:
 		var mp := a.radius + player.radius
 		if lp < mp and lp > 0.001:
 			a.move_by(dp / lp * (mp - lp))
+		for mi in minions:
+			var dm: Vector2 = mi.wpos - a.wpos
+			var lm := dm.length()
+			var md: float = a.radius + mi.radius
+			if lm < md and lm > 0.001:
+				mi.move_by(dm / lm * (md - lm))
 
 
 ## Fade walls, trees and other tall things that stand between the camera and the hero.

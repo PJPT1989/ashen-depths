@@ -171,3 +171,110 @@ are two triangles), and a primitive batch keeps its first texture even into the 
 600 down to 400. A screenshot on the same map layout (`--seed`) matches the old ground pixel for
 pixel. Software rendering here barely notices draw calls, so the gain is for real browsers and GPUs.
 Also fixed: rock highlights and other 4-point prop shapes were drawn as half a shape since round 9.
+
+## 13. Magic: The Gathering theme (2026-10-12)
+> Ok I want to do major theme change ... The theme will be Magic the gathering. Heroes will be
+> individual planeswalkers ... Ajani ... melee tanky, Chandra ... squishy with strong spells, Liliana is
+> counterpart to necromancer. Once you design visuals for these individual heroes, create skill tree for
+> them (similiar to oriiginal diablo 3). Rename monsters ... names of creatures from MTG. Bosses and
+> subbosses will have name of legendary cratures ... 5 acts, each act corresponding to MTG colour, Act
+> one is going to be black ... swamp ... Adjust visual of common monsters ... Act 1 will have final boss
+> called Sheoldred.
+
+Built in four stages on a branch, never put live without Petr's word: Wizards' Fan Content Policy says
+games using their IP need written permission, so whether to publish is his call.
+1. **Black act.** Town Mirewatch and eight swamp areas with new names; every boss and unique is an MTG
+   legend (Ayara, Kalitas, Sidisi, Lord of Tresserhorn, Grimgrin, Drana, Ob Nixilis, Sheoldred, the
+   Apocalypse as act boss). Monster tiers renamed after black creatures. New bog and mud ground, black
+   water, willows and reeds; elder, title and messages rewritten.
+2. **Heroes.** Ajani (white leonin, gold mane, scar, harness, tail), Chandra (flame hair, goggles, red
+   coat) and Liliana (violet gown, the Chain Veil) as body layers on the shared skeleton, so all gear
+   still shows. Picked on the title screen; starting stats, life and mana copy the Diablo II Barbarian,
+   Sorceress and Necromancer.
+3. **Skills like Diablo III.** 12 skills per hero in 6 categories, unlocked by level, 3 runes each,
+   6 passives with slots at levels 4, 10 and 16; six hotbar slots (left, right, 1-4) and a skills panel
+   (S). Resources: Ferocity (built by hitting), Mana (fast refill), Soul (from rites). New systems:
+   minions that follow between areas and draw aggro, corpses, curses (weaken, vulnerable, fear, rot),
+   burns, stuns, knockback, leaps, charges, teleport, meteors, beams and clouds. Potions moved to Q/W.
+   Fireball and Frost Nova as fixed spells are gone.
+4. **Monsters.** Ten models remade after MTG creatures: rats, vampire hexmages, Phyrexians (porcelain
+   over sinew, chrome, oil), winged demons, carrion beetles, black knights, vampire warriors, flying
+   specters (now throw hexes), plague spitters and the Gurmag Angler with its lure.
+The smoke test now shows the hero choice and casts every skill of every hero with every rune.
+
+## 14. Diablo II skill system (2026-10-12)
+> Adjust hero design, I want skill system to be more derived from Diablo 2 instead
+
+Read as: keep the three planeswalkers and their looks, replace the Diablo III skill system with
+Diablo II's. Each hero now has three trees of ten skills mirroring the Barbarian (Combat, masteries,
+warcries), Sorceress (fire, lightning, and a fire "Pyromancy" tree where she has cold) and Necromancer
+(summoning, poison and bone, curses), with MTG names. Rows open at levels 1, 6, 12, 18, 24 and 30;
+prerequisite lines; one skill point per level; up to 20 points with Diablo II's level cap per point;
+every point grows the skill, synergies add damage per point in related skills; passives (weapon
+masteries, Inner Fire, Death Mastery...) work all the time; "+N to All Skills" affixes and Crusade
+(Battle Command). Ferocity and Soul are gone: everyone uses mana, which refills in 30 seconds. Runes,
+passive slots and the six-slot bar are gone: one skill per mouse button, keys 1-4 swap the right one
+(Diablo II's F keys), a picker on the bar buttons. New mechanics: corpse-raised skeletons and archers,
+one golem at a time (four kinds), Unearth revives a slain monster, Bone Shroud absorbs damage, Mana
+Barrier, Flamewake fire trail, Living Storm, Wall of Fire, Static Discharge (a quarter of current life),
+Scavenge/Hunter's Eye/Grim Totem on corpses, and curses that blind (Darkness), reflect melee (Torment),
+confuse (Delirium), lure (Lure of the Grave) and heal on hit (Vampiric Embrace). Each hero starts with
+one point in Savage Swipe, Shock or Drain Life. The smoke test casts all 73 active skills, checks the
+point rules and a synergy, and shows each tree.
+
+
+## 15. New name: Innistrad Horrors (2026-10-13)
+> I want to rename the name of game, lets call it "Innistrad horrors", change the name everywhere
+
+The game is now **Innistrad Horrors**: title screen, window and browser tab (`project.godot`), README,
+notes and the web upload files. Earlier history entries and the HTML prototype keep the old name
+Ashen Depths as a record. The repository itself is renamed on GitHub by Petr.
+
+
+## 16. Saving progress, with a shop login in the browser (2026-10-13)
+> ok, now I want to adjust the game in such a way, that If I want, the game is able to save the progress (we can condition that option by needing login)
+
+`scripts/save.gd`: one saved hero per planeswalker, saved automatically (area change, level up, area
+boss, every minute). A save is the hero (attributes, points, skills, keys, equipment, inventory, belt,
+gold) and the act (area seeds, waypoints, slain uniques and bosses, explored map, items on the ground),
+written with `var_to_str` so types survive; text naming objects or resources is refused. Loading wakes
+the hero in Mirewatch as in Diablo II. The desktop saves to files in `user://`. In the browser the
+game asks the page around it (`window.parent.tomanoGames`, shop repo `js/game-saves.js`), which stores
+saves in the shop's Supabase table `game_saves` under the logged-in customer (own rows only, 20 per
+customer); without a login it does not save, and the title screen and top-left corner open the
+shop's login in a new tab. The title cards say "Continue · Level N · furthest area"; "Start a new ..."
+(two clicks) replaces a saved hero. The smoke test saves, scrambles the hero, loads and compares.
+
+
+## 17. Areas stay as you left them within a game (2026-10-18)
+> There is a "bug", that when i leave area and return to it. Monsters are respawn. I want it i a way that leaving area within one "run" doesnt restart the respawn. It stays the same way as before leaving. Different case is when i turn game off and return to hero after some time. Then it should restart the swap( also items laying on ground should disappear). Basically same way it works in diablo
+
+Leaving an area now files its living monsters (kind, position, rank, role, life, mods, name, pack
+leader) in `area_state[i].monsters`; coming back puts exactly those back (`Main._repopulate`)
+instead of rolling a new population. Loot on the ground was already kept. Continuing a saved hero
+is a new game (`Main.reset_act`): new area seeds, monsters, uniques and bosses back, the floor
+empty, explored maps forgotten. Saves now keep only waypoints, visited areas and `opened` (an area
+boss died in some game, so its exit is no longer sealed although the boss returns). Older saves load
+too. The smoke test leaves the last area and returns (same monsters, same total life).
+
+
+## 18. The Tab map follows the hero again (2026-10-19)
+> can we fix "tab" mini map? it seems to be broken in a way that it doesnt move along the characted
+
+`Dungeon.mark_seen` had stopped bumping `seen_version`, so the automap built its outline once and
+never added ground explored after that. It bumps again whenever new tiles are revealed, and the
+map's hero mark now sits on the hero's sprite instead of a fixed point above it. The smoke test
+walks with the map open and checks the outline grows.
+
+
+## 19. New visuals and sound: the game in three.js (2026-12-27)
+> lets also update the visuals/audio for innistrad horrors game in eshop. Again, use three.js/blender for visuals and pick appropriate sound bites from audio folder on my pc
+
+The whole game rebuilt in three.js (`three/`), as for Aether Drift, Planar Wars and Planeswalker Arena.
+The rules were ported unchanged and saves are the same format in both directions. New: full 3D areas with
+live light, shadows, fog and weather; the three heroes, every gear piece, the 15 monsters, Sheoldred, the
+townsfolk and the scenery modelled in Blender; 161 sounds cut from Petr's recordings (weapons, spells,
+monsters, steps, places, music); painted skill icons and inventory pictures taken of the models. Small additions: a pause
+menu on Esc, N for music, mouse wheel zoom. Shown on an unlinked trial page
+first; the same day Petr chose "Replace it now", so the shop runs this version and the Godot web build is
+kept there unused.

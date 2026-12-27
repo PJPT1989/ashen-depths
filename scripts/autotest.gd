@@ -14,13 +14,27 @@ var fight_until := 0.0
 
 func _ready() -> void:
 	Game.save_settings = false
+	for f in DirAccess.get_files_at(main.saver.dir):
+		DirAccess.remove_absolute(main.saver.dir.path_join(f))
+	main.saver.refresh()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
 			shots_dir = a.substr(8)
-	main.hud.title_screen.visible = false
-	main.start_game()
 	steps = [
-		[1.5, func():
+		[1.0, func(): _shot("title")],
+		[0.3, func():
+			main.hud.title_screen.visible = false
+			main.start_game("chandra")],
+		[0.6, func():
+			print("AUTOTEST hero %s: life %d, mana %d" % [main.player.cls, main.player.st.max_hp, main.player.st.max_mp])
+			_shot("hero_chandra")],
+		[0.3, func(): main.player.set_class("liliana")],
+		[0.6, func():
+			print("AUTOTEST hero %s: life %d, mana %d" % [main.player.cls, main.player.st.max_hp, main.player.st.max_mp])
+			_shot("hero_liliana")],
+		[0.3, func(): main.player.set_class("ajani")],
+		[1.0, func():
+			print("AUTOTEST hero %s: life %d, mana %d" % [main.player.cls, main.player.st.max_hp, main.player.st.max_mp])
 			print("AUTOTEST town fps %d, nodes %d" % [Engine.get_frames_per_second(), get_tree().get_node_count()])
 			_shot("town")],
 		[0.5, func(): _fill_inventory()],
@@ -39,6 +53,44 @@ func _ready() -> void:
 		[18.5, func():
 			print("AUTOTEST moor fight: level %d, xp %d, gold %d, monsters left %d, drops %d" % [main.player.level, main.player.xp, main.player.gold, main.monsters.size(), main.drops.size()])
 			_shot("moor")],
+		[0.2, func(): _kill_some(6)],
+		[1.2, func():
+			_skill_test("ajani")
+			_shot("skills_ajani")],
+		[0.2, func(): _kill_some(6)],
+		[1.2, func():
+			_skill_test("chandra")
+			_shot("skills_chandra")],
+		[0.2, func(): _kill_some(6)],
+		[1.2, func():
+			_skill_test("liliana")
+			_shot("skills_liliana")],
+		[0.3, func(): _showcase("chandra", ["fireblast", "chain_lightning", "wall_of_fire"])],
+		[0.45, func(): _shot("showcase_chandra")],
+		[0.3, func(): _showcase("liliana", ["death_cloud", "bone_golem", "bone_splinters"])],
+		[0.6, func(): _shot("showcase_liliana")],
+		[0.3, func(): _showcase("ajani", ["thunderous_roar"])],
+		[0.25, func(): _shot("showcase_ajani")],
+		[1.0, func(): _learn_test()],
+		[0.3, func(): _tree_shot("chandra", 0, "fireball")],
+		[0.6, func(): _shot("tree_chandra")],
+		[0.3, func(): _tree_shot("liliana", 0, "raise_dead")],
+		[0.6, func(): _shot("tree_liliana")],
+		[0.3, func(): _tree_shot("ajani", 2, "battle_cry")],
+		[0.6, func(): _shot("tree_ajani")],
+		[0.3, func():
+			main.hud.close_panels()
+			main.hud.open_picker(1)],
+		[0.5, func(): _shot("skill_picker")],
+		[0.3, func():
+			print("AUTOTEST minions: %d, corpses %d" % [main.minions.size(), main.corpses.size()])
+			main.hud.close_panels()
+			var p: Player = main.player
+			p.set_class("ajani")
+			p.level = 12
+			p.base.str = 60
+			p.base.dex = 45
+			p.recalc()],
 		[0.2, func(): Game.set_quality(Game.LOW)],
 		[0.8, func():
 			var pairs := get_tree().get_nodes_in_group("light_pairs")
@@ -60,7 +112,14 @@ func _ready() -> void:
 		[0.3, func():
 			main.hud.close_panels()
 			main.hud.toggle_map()],
-		[0.8, func(): _shot("map")],
+		[0.8, func():
+			_shot("map")
+			map_from = main.player.wpos
+			map_edges = main.hud.automap._lines.size() / 2
+			main.player.command_move(main.dungeon.nearest_floor(main.player.wpos + Vector2(6, -4)))],
+		[2.5, func():
+			print("AUTOTEST map open while walking: hero %s -> %s, map outline %d -> %d edges" % [map_from, main.player.wpos, map_edges, main.hud.automap._lines.size() / 2])
+			_shot("map_walked")],
 		[0.3, func():
 			main.hud.toggle_map()
 			main.open_town_portal()],
@@ -74,6 +133,18 @@ func _ready() -> void:
 		steps.append([4.5, func():
 			_report(ai)
 			_shot("area%d_%s" % [ai, Act.area(ai).id])])
+	var left := {}
+	steps.append([0.3, func():
+		# leave the last area and come back: the same monsters, as hurt as they were, and the same loot
+		left.n = main.monsters.size()
+		left.hp = main.monsters.reduce(func(a, m): return a + m.hp, 0)
+		left.drops = main.drops.size()
+		main.load_area(0, "waypoint")])
+	steps.append([0.5, func():
+		main.load_area(Act.count() - 1, "back")
+		var hp: int = main.monsters.reduce(func(a, m): return a + m.hp, 0)
+		print("AUTOTEST return to area: monsters %d -> %d, life %d -> %d, drops %d -> %d, boss %s" % [left.n, main.monsters.size(),
+			left.hp, hp, left.drops, main.drops.size(), main.boss != null])])
 	steps.append([0.3, func():
 		var b: Monster = main.boss
 		main.player.wpos = main.dungeon.boss_spot + Vector2(1.5, 1.5)
@@ -95,9 +166,212 @@ func _ready() -> void:
 		main.revive()])
 	steps.append([1.0, func():
 		print("AUTOTEST revived in area %d, hp %d" % [main.area, main.player.hp])
+		_save_test()])
+	steps.append([1.0, func():
+		_check_restored()
+		main.state = "title"
+		main.hud.title_screen.visible = true])
+	steps.append([0.8, func():
+		_shot("title_saved")
 		print("AUTOTEST done")
 		get_tree().quit()])
 	wait = steps[0][0]
+
+
+var _before := ""
+var map_from := Vector2.ZERO
+var map_edges := 0
+
+
+## A save fingerprint: what must come back unchanged after saving and loading.
+func _fingerprint() -> String:
+	var p: Player = main.player
+	var names := []
+	for it in p.inv:
+		names.append("%s@%d,%d" % [it.name, it.gx, it.gy])
+	for s in Items.EQUIP_SLOTS:
+		names.append("%s=%s" % [s, p.equip[s].name if p.equip[s] else "-"])
+	var wps: Array = main.area_state.map(func(a): return 1 if a.waypoint else 0)
+	return "%s lvl %d xp %d gold %d str %d pts %d/%d skills %s keys %s wps %s items %s" % [p.cls, p.level, p.xp, p.gold, p.base.str,
+		p.stat_points, p.skill_points, p.skills, p.keys, wps, ",".join(PackedStringArray(names))]
+
+
+## Save the hero to a file, scramble him, load the file back and compare.
+func _save_test() -> void:
+	main.saver.save_now()
+	_before = _fingerprint()
+	var p: Player = main.player
+	var size := FileAccess.get_file_as_string(main.saver.dir.path_join("hero_%s.save" % p.cls)).length()
+	print("AUTOTEST save: %s, %d characters, error '%s'" % [main.saver.last_saved != "", size, main.saver.error])
+	p.set_class("chandra" if p.cls != "chandra" else "ajani")
+	p.gold = 0
+	p.inv.clear()
+	main.saver.refresh()
+	main.continue_game(main.saver.saves[_before.get_slice(" ", 0)].data)
+
+
+func _check_restored() -> void:
+	var after := _fingerprint()
+	print("AUTOTEST load: same %s, in area %d, saves %s" % [after == _before, main.area, main.saver.saves.keys()])
+	var fresh: bool = main.area_state.all(func(a): return a.monsters == null and a.drops.is_empty() and a.killed.is_empty())
+	print("AUTOTEST load is a new game: areas fresh %s, last boss way open %s" % [fresh, main.area_state[Act.count() - 1].opened])
+	if after != _before:
+		print("AUTOTEST load before: " + _before)
+		print("AUTOTEST load after:  " + after)
+
+
+## Kill the monsters nearest the hero so there are corpses for Liliana.
+func _kill_some(n: int) -> void:
+	var p: Player = main.player
+	var list: Array = main.monsters.filter(func(m): return not m.is_boss)
+	list.sort_custom(func(a, b): return a.wpos.distance_to(p.wpos) < b.wpos.distance_to(p.wpos))
+	for m in list.slice(0, n):
+		main.kill_monster(m)
+
+
+## Every skill of a hero at level 10, cast at the nearest monster; prints what failed.
+func _skill_test(hero: String) -> void:
+	var p: Player = main.player
+	p.set_class(hero)
+	p.level = 30
+	for id in Skills.of_hero(hero):
+		p.skills[id] = 10
+	p.recalc()
+	var ok := 0
+	var tried := 0
+	var failed: Array = []
+	for id in Skills.of_hero(hero):
+		if Skills.is_passive(id):
+			continue
+		var m: Monster = null
+		var bd := INF
+		for o in main.monsters:
+			var dd: float = o.wpos.distance_to(p.wpos)
+			if not o.is_boss and dd < bd:
+				bd = dd
+				m = o
+		if m == null:
+			continue
+		if bd > 1.2:
+			p.wpos = main.dungeon.spot_near(m.wpos + (p.wpos - m.wpos).normalized() * 1.0, 0.3)
+			p.sync_position()
+		p.cds.clear()
+		p.cast_t = 0.0
+		p.atk_t = 0.0
+		p.lunge = {}
+		p.body.position = Vector2.ZERO
+		p.mp = p.st.max_mp
+		p.hp = p.st.max_hp
+		p.set_slot(0, id)
+		tried += 1
+		var at: Vector2 = m.wpos
+		var sk: Dictionary = Skills.SKILLS[id]
+		if sk.kind in ["corpse", "scavenge"] or sk.has("corpse"):
+			var c: Array = main.corpses_near(p.wpos, 999.0, 1)
+			if not c.is_empty():
+				at = c[0].wpos
+				p.wpos = main.dungeon.spot_near(at, 1.5)
+				p.sync_position()
+		if p.use_slot(0, at, null if at != m.wpos else m):
+			ok += 1
+		else:
+			failed.append(id)
+	print("AUTOTEST skills %s: %d of %d went off, minions %d, corpses %d, life %d, mana %d%s" % [hero, ok, tried, main.minions.size(), main.corpses.size(),
+		p.st.max_hp, p.st.max_mp, "" if failed.is_empty() else ", failed: " + ", ".join(PackedStringArray(failed))])
+	p.bar = ["", Skills.START[hero]]
+	p.lunge = {}
+	p.body.position = Vector2.ZERO
+
+
+## Diablo II point rules: rows open by level, prerequisites come first, one point per level.
+func _learn_test() -> void:
+	var p: Player = main.player
+	p.set_class("chandra")
+	p.level = 1
+	p.xp = 0
+	p.skill_points = 0
+	var r: Array = []
+	var try := func(id: String) -> String:
+		var why: String = p.why_not_learn(id)
+		return "%s %s" % [id, "ok" if p.learn(id) else why]
+	r.append(try.call("flame_slash"))
+	var to := func(l: int):
+		while p.level < l:
+			p.gain_xp(Player.xp_needed(p.level) - p.xp)
+	to.call(6)
+	r.append("level %d with %d points" % [p.level, p.skill_points])
+	r.append(try.call("flame_slash"))
+	r.append(try.call("flamewake"))
+	r.append(try.call("fireball"))
+	to.call(12)
+	r.append(try.call("fireball"))
+	var d1 := p.dmg_range(p.skill("fireball"))
+	r.append(try.call("shock"))
+	var d2 := p.dmg_range(p.skill("fireball"))
+	r.append("fireball %d-%d, then %d-%d with Shock at %d" % [d1[0], d1[1], d2[0], d2[1], p.skills.shock])
+	print("AUTOTEST learning: " + "; ".join(PackedStringArray(r)))
+
+
+## A hero with points spread through a tree, the skill tree open on one tab with a skill's text.
+func _tree_shot(hero: String, tab: int, tip_id: String) -> void:
+	var p: Player = main.player
+	p.set_class(hero)
+	p.level = 18
+	p.skill_points = 17
+	var plan := {
+		"chandra": ["fireball", "fireball", "inner_fire", "flame_slash", "flamewake", "wall_of_fire", "fireball", "fireball", "shock", "shock", "fervor", "lava_spike", "flame_ward", "fling", "spark_volley", "fireball", "wall_of_fire"],
+		"liliana": ["raise_dead", "raise_dead", "death_mastery", "grave_golem", "golem_mastery", "bone_archers", "blood_golem", "raise_dead", "death_mastery", "agony_warp", "bone_splinters", "grisly_spectacle", "bone_shroud", "raise_dead", "weakness", "bone_archers", "darkness"],
+		"ajani": ["fearsome_roar", "provoke", "ajanis_presence", "battle_cry", "prides_strength", "scavenge", "hunters_eye", "savage_swipe", "twin_claws", "bound", "blade_mastery", "blade_mastery", "battle_cry", "leonin_vigor", "shield_guard", "thick_hide", "battle_cry"],
+	}
+	var learned := 0
+	for id in plan[hero]:
+		if p.learn(id):
+			learned += 1
+	print("AUTOTEST tree %s: %d of %d points spent, %d left" % [hero, learned, plan[hero].size(), p.skill_points])
+	main.hud.close_panels()
+	main.hud.tree_view.tab = tab
+	main.hud.toggle_skills(true)
+	var box: Rect2 = main.hud.tree_view.box(tip_id)
+	get_viewport().warp_mouse(main.hud.tree_view.get_global_rect().position + box.get_center())
+	main.hud.show_skill_tip(tip_id)
+
+
+## Stand by the biggest pack and cast a few skills, for a screenshot of how they look.
+func _showcase(hero: String, ids: Array) -> void:
+	var p: Player = main.player
+	p.set_class(hero)
+	p.level = 24
+	p.recalc()
+	var best: Monster = null
+	var bn := -1
+	for m in main.monsters:
+		if m.is_boss:
+			continue
+		var n := 0
+		for o in main.monsters:
+			if o.wpos.distance_to(m.wpos) < 3.5:
+				n += 1
+		if n > bn:
+			bn = n
+			best = m
+	if best == null:
+		return
+	p.wpos = main.dungeon.spot_near(best.wpos + Vector2(2.5, 2.5), 1.0)
+	p.sync_position()
+	main.camera.position = p.position
+	main.camera.reset_smoothing()
+	for m in main.monsters:
+		if m.wpos.distance_to(best.wpos) < 4.0:
+			m.wake()
+	for id in ids:
+		p.skills[id] = 10
+	p.recalc()
+	for id in ids:
+		p.cds.clear()
+		p.cast_t = 0.0
+		p.atk_t = 0.0
+		p.mp = p.st.max_mp
+		p.use_skill(id, best.wpos, best)
 
 
 func _npc(role: String):
@@ -207,9 +481,7 @@ func _process(dt: float) -> void:
 		if best and bd < 25.0:
 			p.command_attack(best)
 			if bd < 6.0 and main.dungeon.los(p.wpos, best.wpos):
-				p.cast_fire(best.wpos)
-			if p.level >= 3:
-				p.cast_nova()
+				p.use_slot(1, best.wpos, best)
 	wait -= dt
 	if wait <= 0.0 and step_i < steps.size():
 		steps[step_i][1].call()

@@ -1,0 +1,485 @@
+{
+ "step_earth1": {
+  "len": 0.208
+ },
+ "step_stone1": {
+  "len": 0.2
+ },
+ "step_wet1": {
+  "len": 0.308
+ },
+ "step_earth2": {
+  "len": 0.208
+ },
+ "step_stone2": {
+  "len": 0.2
+ },
+ "step_wet2": {
+  "len": 0.308
+ },
+ "step_earth3": {
+  "len": 0.208
+ },
+ "step_stone3": {
+  "len": 0.2
+ },
+ "step_wet3": {
+  "len": 0.308
+ },
+ "step_earth4": {
+  "len": 0.208
+ },
+ "step_stone4": {
+  "len": 0.2
+ },
+ "step_wet4": {
+  "len": 0.308
+ },
+ "swing1": {
+  "len": 0.333
+ },
+ "hit1": {
+  "len": 0.3
+ },
+ "hit_bone1": {
+  "len": 0.32
+ },
+ "hit_metal1": {
+  "len": 0.5
+ },
+ "kill1": {
+  "len": 0.857
+ },
+ "swing2": {
+  "len": 0.333
+ },
+ "hit2": {
+  "len": 0.3
+ },
+ "hit_bone2": {
+  "len": 0.32
+ },
+ "hit_metal2": {
+  "len": 0.464
+ },
+ "kill2": {
+  "len": 0.947
+ },
+ "swing3": {
+  "len": 0.367
+ },
+ "hit3": {
+  "len": 0.3
+ },
+ "hit_bone3": {
+  "len": 0.32
+ },
+ "hit_metal3": {
+  "len": 0.433
+ },
+ "kill3": {
+  "len": 1.059
+ },
+ "kill_bone": {
+  "len": 0.824
+ },
+ "block": {
+  "len": 0.545
+ },
+ "gore": {
+  "len": 1.875
+ },
+ "hurt_ajani1": {
+  "len": 0.431
+ },
+ "hurt_ajani2": {
+  "len": 0.462
+ },
+ "hurt_chandra1": {
+  "len": 0.357
+ },
+ "hurt_chandra2": {
+  "len": 0.304
+ },
+ "hurt_liliana1": {
+  "len": 0.375
+ },
+ "hurt_liliana2": {
+  "len": 0.4
+ },
+ "die_ajani": {
+  "len": 2.65
+ },
+ "die_chandra": {
+  "len": 1.373
+ },
+ "die_liliana": {
+  "len": 2.067
+ },
+ "try_ajani1": {
+  "len": 0.462
+ },
+ "try_ajani2": {
+  "len": 0.976
+ },
+ "try_chandra1": {
+  "len": 0.333
+ },
+ "try_chandra2": {
+  "len": 0.343
+ },
+ "try_liliana1": {
+  "len": 0.398
+ },
+ "try_liliana2": {
+  "len": 0.407
+ },
+ "shout": {
+  "len": 2.111
+ },
+ "wake_rat": {
+  "len": 0.664
+ },
+ "attack_rat": {
+  "len": 0.348
+ },
+ "death_rat": {
+  "len": 0.625
+ },
+ "wake_dog": {
+  "len": 1.037
+ },
+ "attack_dog": {
+  "len": 0.4
+ },
+ "death_dog": {
+  "len": 0.68
+ },
+ "wake_corpse": {
+  "len": 2.833
+ },
+ "attack_corpse": {
+  "len": 0.588
+ },
+ "death_corpse": {
+  "len": 2.656
+ },
+ "wake_bone": {
+  "len": 2.0
+ },
+ "attack_bone": {
+  "len": 0.296
+ },
+ "death_bone": {
+  "len": 1.0
+ },
+ "wake_insect": {
+  "len": 1.364
+ },
+ "attack_insect": {
+  "len": 0.625
+ },
+ "death_insect": {
+  "len": 1.25
+ },
+ "wake_ghost": {
+  "len": 2.333
+ },
+ "attack_ghost": {
+  "len": 0.75
+ },
+ "death_ghost": {
+  "len": 2.0
+ },
+ "wake_witch": {
+  "len": 2.0
+ },
+ "attack_witch": {
+  "len": 0.56
+ },
+ "death_witch": {
+  "len": 1.544
+ },
+ "wake_knight": {
+  "len": 1.463
+ },
+ "attack_knight": {
+  "len": 0.632
+ },
+ "death_knight": {
+  "len": 2.571
+ },
+ "wake_brute": {
+  "len": 1.818
+ },
+ "attack_brute": {
+  "len": 0.933
+ },
+ "death_brute": {
+  "len": 2.667
+ },
+ "wake_frog": {
+  "len": 1.333
+ },
+ "attack_frog": {
+  "len": 0.526
+ },
+ "death_frog": {
+  "len": 2.364
+ },
+ "wake_deep": {
+  "len": 3.059
+ },
+ "attack_deep": {
+  "len": 0.636
+ },
+ "death_deep": {
+  "len": 3.077
+ },
+ "wake_sheoldred": {
+  "len": 5.1
+ },
+ "attack_sheoldred": {
+  "len": 1.25
+ },
+ "death_sheoldred": {
+  "len": 6.829
+ },
+ "shot_hex": {
+  "len": 0.75
+ },
+ "shot_arrow": {
+  "len": 0.232
+ },
+ "shot_quill": {
+  "len": 0.188
+ },
+ "shot_bile": {
+  "len": 0.446
+ },
+ "shot_fire": {
+  "len": 0.533
+ },
+ "cast_spark": {
+  "len": 0.4
+ },
+ "cast_fire": {
+  "len": 0.923
+ },
+ "cast_bone": {
+  "len": 0.48
+ },
+ "cast_hex": {
+  "len": 0.909
+ },
+ "cast_arrow": {
+  "len": 0.533
+ },
+ "cone_fire": {
+  "len": 1.455
+ },
+ "cone": {
+  "len": 1.5
+ },
+ "chain": {
+  "len": 1.0
+ },
+ "beam": {
+  "len": 1.22
+ },
+ "nova_fire": {
+  "len": 2.0
+ },
+ "nova_lit": {
+  "len": 1.882
+ },
+ "nova_pois": {
+  "len": 1.875
+ },
+ "nova_phys": {
+  "len": 1.692
+ },
+ "cast_blast": {
+  "len": 1.182
+ },
+ "boom": {
+  "len": 1.867
+ },
+ "firewall": {
+  "len": 2.5
+ },
+ "cloud": {
+  "len": 2.769
+ },
+ "teleport": {
+  "len": 1.0
+ },
+ "leap": {
+  "len": 0.75
+ },
+ "charge": {
+  "len": 1.0
+ },
+ "land": {
+  "len": 0.909
+ },
+ "buff": {
+  "len": 2.091
+ },
+ "curse": {
+  "len": 2.526
+ },
+ "summon": {
+  "len": 2.314
+ },
+ "summon_fire": {
+  "len": 2.933
+ },
+ "bone_shield": {
+  "len": 1.273
+ },
+ "ward": {
+  "len": 0.857
+ },
+ "drop_metal": {
+  "len": 0.5
+ },
+ "drop_cloth": {
+  "len": 0.547
+ },
+ "drop_jewel": {
+  "len": 0.553
+ },
+ "drop_gold": {
+  "len": 0.9
+ },
+ "drop_potion": {
+  "len": 0.3
+ },
+ "coin": {
+  "len": 0.857
+ },
+ "take_metal": {
+  "len": 0.35
+ },
+ "take_cloth": {
+  "len": 0.518
+ },
+ "take_jewel": {
+  "len": 0.4
+ },
+ "potion": {
+  "len": 0.3
+ },
+ "drink": {
+  "len": 0.888
+ },
+ "heal": {
+  "len": 2.8
+ },
+ "learn": {
+  "len": 1.6
+ },
+ "level": {
+  "len": 3.333
+ },
+ "waypoint": {
+  "len": 3.0
+ },
+ "portal": {
+  "len": 3.333
+ },
+ "sealed": {
+  "len": 1.7
+ },
+ "way_gate": {
+  "len": 1.3
+ },
+ "way_cave": {
+  "len": 2.4
+ },
+ "way_door": {
+  "len": 2.429
+ },
+ "way_stairs_down": {
+  "len": 3.0
+ },
+ "way_stairs_up": {
+  "len": 1.667
+ },
+ "boss_wake": {
+  "len": 4.48
+ },
+ "boss_dead": {
+  "len": 7.025
+ },
+ "die": {
+  "len": 10.661
+ },
+ "no_mana": {
+  "len": 0.4
+ },
+ "no": {
+  "len": 0.4
+ },
+ "page": {
+  "len": 0.636
+ },
+ "click": {
+  "len": 0.1
+ },
+ "buzz": {
+  "len": 0.933
+ },
+ "fire": {
+  "loop": 5.4
+ },
+ "water": {
+  "loop": 13.99998
+ },
+ "burning": {
+  "loop": 4.5
+ },
+ "amb_town": {
+  "loop": 43.99998
+ },
+ "amb_moor": {
+  "loop": 44.49998
+ },
+ "amb_fields": {
+  "loop": 31.0
+ },
+ "amb_forest": {
+  "loop": 35.99998
+ },
+ "amb_ruins": {
+  "loop": 50.99998
+ },
+ "amb_cave": {
+  "loop": 49.33331
+ },
+ "amb_crypt": {
+  "loop": 53.14283
+ },
+ "amb_abbey": {
+  "loop": 47.42855
+ },
+ "amb_deep": {
+  "loop": 62.66664
+ },
+ "music_title": {
+  "loop": 64.0
+ },
+ "music_town": {
+  "loop": 60.0
+ },
+ "music_wild": {
+  "loop": 72.0
+ },
+ "music_dungeon": {
+  "loop": 68.0
+ },
+ "music_boss": {
+  "loop": 80.0
+ }
+}
