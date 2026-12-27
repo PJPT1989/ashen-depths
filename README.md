@@ -4,6 +4,11 @@ A Diablo-style isometric action RPG set in the world of Magic: The Gathering. Th
 through the black act, a swamp ruled by Sheoldred: a starting town and eight areas. Unofficial fan work;
 Magic: The Gathering and its characters belong to Wizards of the Coast.
 
+There are two editions with the same rules and the same saves: the Godot one described here, and the
+three.js one in [`three/`](three/README.md) with Blender-made models and recorded sound. In the three.js
+edition Esc with no panel open pauses (sound, music, quality, back to the title), N switches the music
+and the mouse wheel zooms.
+
 ## Run it
 1. Install Godot 4.3 or newer (standard build, no .NET needed).
 2. In the Project Manager choose **Import**, pick this folder's `project.godot`, then press **F5**.

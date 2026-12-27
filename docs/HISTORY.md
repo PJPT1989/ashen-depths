@@ -266,3 +266,14 @@ never added ground explored after that. It bumps again whenever new tiles are re
 map's hero mark now sits on the hero's sprite instead of a fixed point above it. The smoke test
 walks with the map open and checks the outline grows.
 
+
+## 19. New visuals and sound: the game in three.js (2026-12-27)
+> lets also update the visuals/audio for innistrad horrors game in eshop. Again, use three.js/blender for visuals and pick appropriate sound bites from audio folder on my pc
+
+The whole game rebuilt in three.js (`three/`), as for Aether Drift, Planar Wars and Planeswalker Arena.
+The rules were ported unchanged and saves are the same format in both directions. New: full 3D areas with
+live light, shadows, fog and weather; the three heroes, every gear piece, the 15 monsters, Sheoldred, the
+townsfolk and the scenery modelled in Blender; 161 sounds cut from Petr's recordings (weapons, spells,
+monsters, steps, places, music); painted skill icons and inventory pictures taken of the models. Small additions: a pause
+menu on Esc, N for music, mouse wheel zoom. Put on an unlinked trial page in the shop first; the live
+game stays the Godot build until Petr decides.
